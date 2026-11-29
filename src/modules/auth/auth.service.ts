@@ -87,7 +87,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * HU07-E1 / HU12: inicio de sesión con número de documento y contraseña.
-   * HU07-E2: mensaje genérico siempre, y bloqueo al quinto fallo.
+   * HU07-E2: mensaje genérico siempre. El bloqueo al quinto fallo es HU07-E3.
    */
   async iniciarSesion(
     numeroDocumento: string,
@@ -215,7 +215,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * HU07-E3: responde igual exista o no el documento, y en el mismo tiempo:
+   * HU07-E6: responde igual exista o no el documento, y en el mismo tiempo:
    * la búsqueda y el envío ocurren después de responder. El enlace va al
    * correo REGISTRADO, nunca a uno escrito en el formulario.
    */

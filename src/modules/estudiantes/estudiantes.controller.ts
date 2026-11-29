@@ -41,7 +41,7 @@ import { EstudiantesService } from './estudiantes.service.js';
 export class EstudiantesController {
   constructor(private readonly estudiantes: EstudiantesService) {}
 
-  /** HU01-E1: registra al menor, su acudiente titular y la autorización de datos. */
+  /** HU01.1-E1: registra al menor y su acudiente titular; la autorización de datos es HU01.1-E7. */
   @Post()
   registrar(
     @Body({ schema: registrarEstudianteSchema }) dto: RegistrarEstudianteDto,
@@ -51,7 +51,7 @@ export class EstudiantesController {
     return this.estudiantes.registrar(dto, actor, ip);
   }
 
-  /** HU01-E3: busca por nombre o documento. */
+  /** HU01.2-E1: busca por nombre o documento. */
   @Get()
   buscar(
     @Query({ schema: buscarEstudiantesSchema }) filtros: BuscarEstudiantesDto,
@@ -59,7 +59,7 @@ export class EstudiantesController {
     return this.estudiantes.buscar(filtros);
   }
 
-  /** HU01-E3: la ficha del estudiante. */
+  /** HU01.2-E2: la ficha del estudiante. */
   @Get(':uuid')
   ficha(
     @Param('uuid', { schema: uuidEstudiante }) uuid: string,
@@ -67,7 +67,7 @@ export class EstudiantesController {
     return this.estudiantes.ficha(uuid);
   }
 
-  /** HU01-E3: cambia la ficha; queda la fecha y el usuario del cambio. */
+  /** HU01.3-E1: cambia la ficha; queda la fecha y el usuario del cambio. */
   @Patch(':uuid')
   actualizar(
     @Param('uuid', { schema: uuidEstudiante }) uuid: string,
@@ -78,7 +78,7 @@ export class EstudiantesController {
     return this.estudiantes.actualizar(uuid, dto, actor, ip);
   }
 
-  /** HU01-E3: datos de contacto del acudiente y estado de su vínculo. */
+  /** HU01.3-E2: datos de contacto del acudiente y estado de su vínculo. */
   @Patch(':uuid/acudientes/:uuidAcudiente')
   actualizarAcudiente(
     @Param('uuid', { schema: uuidEstudiante }) uuid: string,

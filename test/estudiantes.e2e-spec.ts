@@ -46,7 +46,7 @@ describe('Estudiantes (e2e)', () => {
     return { uuid, numeroDocumento, accessToken: body.accessToken as string };
   }
 
-  /** El cuerpo de HU01-E1: un menor y su acudiente titular, con datos nuevos. */
+  /** El cuerpo de HU01.1-E1: un menor y su acudiente titular, con datos nuevos. */
   function registro(cambios: Record<string, unknown> = {}) {
     const doc = documento();
     return {
@@ -107,7 +107,7 @@ describe('Estudiantes (e2e)', () => {
     await app?.close();
   });
 
-  it('HU01-E1: registra al menor, abre la cuenta del acudiente y este queda habilitado para entrar', async () => {
+  it('HU01.1-E1: registra al menor, abre la cuenta del acudiente y este queda habilitado para entrar', async () => {
     const cuerpo = registro();
 
     const { body } = await registrar(cuerpo).expect(201);
@@ -130,7 +130,7 @@ describe('Estudiantes (e2e)', () => {
       revocadoEn: null,
     });
 
-    // El acudiente recibe el enlace, define su contraseña y entra (HU07-E1).
+    // El acudiente recibe el enlace, define su contraseña y entra (HU14-E1 y HU07-E1).
     const token = await tokenDelCorreo(cuerpo.acudiente.correo);
     await api()
       .post('/api/v1/auth/activar')
@@ -181,7 +181,7 @@ describe('Estudiantes (e2e)', () => {
     expect(correos.filter({ to: primero.acudiente.correo })).toHaveLength(1);
   });
 
-  describe('HU01-E2: validaciones', () => {
+  describe('HU01.1-E2 y HU01.1-E3: validaciones', () => {
     it('rechaza el documento de un estudiante ya registrado y señala el campo', async () => {
       const cuerpo = registro();
       await registrar(cuerpo).expect(201);
@@ -244,7 +244,7 @@ describe('Estudiantes (e2e)', () => {
     });
   });
 
-  describe('HU01-E3: consulta y actualización', () => {
+  describe('HU01.2 y HU01.3: consulta y actualización', () => {
     it('busca por documento y por nombre, y muestra la ficha', async () => {
       const cuerpo = registro();
       await registrar(cuerpo).expect(201);

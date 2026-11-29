@@ -79,7 +79,7 @@ describe('Autenticación (e2e)', () => {
     await app?.close();
   });
 
-  it('activación: la persona define su contraseña con el enlace y luego entra (HU07-E1)', async () => {
+  it('activación: la persona define su contraseña con el enlace y luego entra (HU14-E1 y HU07-E1)', async () => {
     const pendiente = await crearUsuario('ACUDIENTE', 'PENDIENTE_ACTIVACION');
 
     // Sin activar, no entra (mensaje genérico).
@@ -105,7 +105,7 @@ describe('Autenticación (e2e)', () => {
     expect(sesion.body.usuario.rol).toBe('ACUDIENTE');
   });
 
-  it('inicio de sesión, perfil, renovación, reuso detectado y cierre (HU12-E1)', async () => {
+  it('inicio de sesión, perfil, renovación, reuso detectado y cierre (HU12-E1, HU12-E6, HU14-E4 a HU14-E6)', async () => {
     const docente = await crearUsuario('DOCENTE');
     const { body: sesion } = await iniciarSesion(
       docente.numeroDocumento,
@@ -153,7 +153,7 @@ describe('Autenticación (e2e)', () => {
       .expect(401);
   });
 
-  it('HU07-E2: al quinto fallo bloquea 15 minutos, con el mismo mensaje', async () => {
+  it('HU07-E3: al quinto fallo bloquea 15 minutos, con el mismo mensaje de HU07-E2', async () => {
     const acudiente = await crearUsuario('ACUDIENTE');
     const mensajes = new Set<string>();
     for (let i = 0; i < 5; i++) {
@@ -179,7 +179,7 @@ describe('Autenticación (e2e)', () => {
     expect(Number(credencial.segundos)).toBeLessThanOrEqual(15 * 60);
   });
 
-  it('HU07-E3: recuperación por documento; el enlace es de un solo uso y cierra las sesiones', async () => {
+  it('HU07-E6 a HU07-E8: recuperación por documento; el enlace es de un solo uso y cierra las sesiones', async () => {
     const acudiente = await crearUsuario('ACUDIENTE');
     const { body: sesion } = await iniciarSesion(
       acudiente.numeroDocumento,
@@ -216,7 +216,7 @@ describe('Autenticación (e2e)', () => {
     await iniciarSesion(acudiente.numeroDocumento, nueva).expect(200);
   });
 
-  it('HU12-E2 y HU12-E3: solo el personal administrativo desactiva, y eso cierra las sesiones', async () => {
+  it('HU13.4-E1 con HU12-E2 y HU12-E3: solo el personal administrativo desactiva, y eso cierra las sesiones', async () => {
     const admin = await crearUsuario('ADMINISTRATIVO');
     const docente = await crearUsuario('DOCENTE');
     const acudiente = await crearUsuario('ACUDIENTE');

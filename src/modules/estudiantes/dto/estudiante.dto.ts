@@ -3,7 +3,7 @@ import { TIPOS_DOCUMENTO } from '../../usuarios/usuario.types.js';
 import { PARENTESCOS } from '../estudiante.types.js';
 
 /**
- * HU01-E2 pide impedir el guardado y «resaltar los campos faltantes»: cada
+ * HU01.1-E2 pide impedir el guardado y «resaltar los campos faltantes»: cada
  * mensaje nombra el campo, porque es lo que la aplicación muestra junto a él.
  */
 const numeroDocumento = z
@@ -59,7 +59,7 @@ export const uuidAcudiente = z.uuid({
 });
 
 /**
- * HU01-E1: un solo guardado con el menor, su acudiente titular y la
+ * HU01.1-E1: un solo guardado con el menor, su acudiente titular y la
  * autorización de tratamiento de datos.
  *
  * `versionAviso` no se recibe del cliente: la estampa el servidor desde
@@ -90,7 +90,7 @@ export const registrarEstudianteSchema = z.object({
 });
 export type RegistrarEstudianteDto = z.infer<typeof registrarEstudianteSchema>;
 
-/** HU01-E3: la ficha del estudiante. Solo cambia lo que llega. */
+/** HU01.3-E1: la ficha del estudiante. Solo cambia lo que llega. */
 export const actualizarEstudianteSchema = z
   .object({
     nombres: nombres.optional(),
@@ -106,7 +106,7 @@ export type ActualizarEstudianteDto = z.infer<
   typeof actualizarEstudianteSchema
 >;
 
-/** HU01-E3: datos de contacto del acudiente y estado de su vínculo. */
+/** HU01.3-E2: datos de contacto del acudiente y estado de su vínculo. */
 export const actualizarAcudienteSchema = z
   .object({
     correo: correo.optional(),
@@ -120,7 +120,7 @@ export const actualizarAcudienteSchema = z
   });
 export type ActualizarAcudienteDto = z.infer<typeof actualizarAcudienteSchema>;
 
-/** HU01-E3: «busca al estudiante por nombre o documento». */
+/** HU01.2-E1: «busca al estudiante por nombre o documento». */
 export const buscarEstudiantesSchema = z.object({
   buscar: z.string().trim().max(100).optional(),
   grupoId: identificadorGrupo.optional(),

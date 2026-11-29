@@ -6,7 +6,7 @@ import { EstudiantesService } from './estudiantes.service.js';
 
 /**
  * Los grupos de preescolar, para poder elegir el del estudiante al
- * registrarlo (HU01-E1). Su gestión —crear grupos, asignar la docente
+ * registrarlo (HU01.1-E1). Su gestión —crear grupos, asignar la docente
  * titular, cambiar la hora de salida— es de HU11.
  */
 @Controller('grupos')

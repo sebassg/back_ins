@@ -30,7 +30,7 @@ export interface CuentaExistente {
   telefono: string | null;
 }
 
-/** Lo que HU01-E1 pide para abrir la cuenta del acudiente titular. */
+/** Lo que HU01.1-E1 pide para abrir la cuenta del acudiente titular. */
 export interface NuevoAcudiente {
   tipoDocumento: TipoDocumento;
   numeroDocumento: string;
@@ -153,7 +153,8 @@ export class UsuariosRepository {
   }
 
   /**
-   * HU12-E3: desactiva la cuenta y cierra todas sus sesiones en una sola
+   * HU13.4-E1: desactiva la cuenta; cerrar sus sesiones es el efecto de HU12-E3.
+   * Las dos cosas, en una sola
    * transacción. `null` si la cuenta no existe o ya estaba inactiva.
    */
   async desactivarYRevocarSesiones(
@@ -183,7 +184,7 @@ export class UsuariosRepository {
     });
   }
 
-  /** La cuenta de un documento, con sus datos personales. Para HU01-E2. */
+  /** La cuenta de un documento, con sus datos personales. Para HU01.1-E4 y HU01.1-E5. */
   async buscarPorDocumento(
     numeroDocumento: string,
   ): Promise<CuentaExistente | null> {
@@ -218,7 +219,7 @@ export class UsuariosRepository {
   }
 
   /**
-   * Abre la cuenta del acudiente dentro de una transacción ajena: HU01-E1
+   * Abre la cuenta del acudiente dentro de una transacción ajena: HU01.1-E1
    * registra al estudiante y a su acudiente en un solo guardado, y es el
    * repositorio de estudiantes el que es dueño de esa transacción.
    *
@@ -258,7 +259,7 @@ export class UsuariosRepository {
   }
 
   /**
-   * HU01-E3: los datos de contacto del acudiente. Solo toca las columnas que
+   * HU01.3-E2: los datos de contacto del acudiente. Solo toca las columnas que
    * llegan; `undefined` deja la columna como está.
    */
   async actualizarContacto(

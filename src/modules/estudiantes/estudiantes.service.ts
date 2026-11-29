@@ -35,7 +35,7 @@ import {
 } from './estudiantes.repository.js';
 
 /**
- * HU01-E2 pide «resaltar los campos en conflicto», así que el 409 nombra el
+ * HU01.1-E2 pide «resaltar los campos en conflicto», así que el 409 nombra el
  * campo: la aplicación lo necesita para marcarlo en el formulario. Los campos
  * faltantes ya los reporta el pipe de zod con un 400 por campo.
  */
@@ -76,7 +76,7 @@ export class EstudiantesService {
   }
 
   /**
-   * HU01-E1: un solo guardado registra al menor, lo vincula con su acudiente
+   * HU01.1-E1: un solo guardado registra al menor, lo vincula con su acudiente
    * titular, abre la cuenta de ese acudiente si todavía no existe y deja la
    * constancia de tratamiento de datos.
    *
@@ -186,7 +186,7 @@ export class EstudiantesService {
     return { ficha, cuentaAcudiente };
   }
 
-  /** HU01-E3: la ficha del estudiante. */
+  /** HU01.2-E2: la ficha del estudiante. */
   async ficha(uuid: string): Promise<FichaEstudiante> {
     const ficha = await this.estudiantes.ficha(uuid);
     if (!ficha) {
@@ -195,14 +195,14 @@ export class EstudiantesService {
     return ficha;
   }
 
-  /** HU01-E3: búsqueda por nombre o documento. */
+  /** HU01.2-E1: búsqueda por nombre o documento. */
   buscar(
     filtros: BuscarEstudiantesDto,
   ): Promise<{ total: number; estudiantes: ResumenEstudiante[] }> {
     return this.estudiantes.buscar(filtros);
   }
 
-  /** HU01-E3: cambia la ficha y deja registrado quién y cuándo. */
+  /** HU01.3-E1: cambia la ficha y deja registrado quién y cuándo. */
   async actualizar(
     uuid: string,
     dto: ActualizarEstudianteDto,
@@ -236,7 +236,7 @@ export class EstudiantesService {
   }
 
   /**
-   * HU01-E3: datos de contacto del acudiente y estado de su vínculo con este
+   * HU01.3-E2: datos de contacto del acudiente y estado de su vínculo con este
    * estudiante. Desactivar la CUENTA es otra cosa y vive en HU12
    * (`PATCH usuarios/:uuid/desactivar`).
    */
@@ -310,7 +310,7 @@ export class EstudiantesService {
   }
 
   /**
-   * HU01-E2: el documento ya existe. Se reutiliza la cuenta solo si es de un
+   * HU01.1-E5: el documento ya existe. Se reutiliza la cuenta solo si es de un
    * acudiente y los datos personales coinciden; si no, es el conflicto que el
    * escenario describe («un documento que ya existe con datos diferentes»).
    */

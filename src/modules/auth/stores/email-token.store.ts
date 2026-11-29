@@ -14,8 +14,8 @@ const MAXIMO_POR_USUARIO = 5;
 
 /**
  * `EmailTokenStore` de `@nestjs/authentication` sobre `token_correo`:
- * enlaces de recuperación (`password-reset`, 30 min, HU07-E3) y de
- * activación de la cuenta (`email-verification`, 72 h).
+ * enlaces de recuperación (`password-reset`, 30 min, HU07-E6) y de
+ * activación de la cuenta (`email-verification`, 72 h, HU14-E1).
  *
  * Consumir un enlace es un solo `DELETE … RETURNING`: de varias peticiones
  * con el mismo enlace, exactamente una obtiene la fila.

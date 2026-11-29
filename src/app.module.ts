@@ -19,7 +19,7 @@ import { SaludModule } from './salud/salud.module.js';
     }),
     // Límite general de peticiones. El inicio de sesión y los enlaces llevan
     // uno más estricto (@Throttle en AuthController), además del bloqueo por
-    // 5 intentos de HU07-E2.
+    // 5 intentos de HU07-E3.
     ThrottlerModule.forRoot({
       throttlers: [{ name: 'general', ttl: 60_000, limit: 100 }],
     }),

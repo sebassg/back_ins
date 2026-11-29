@@ -25,7 +25,7 @@ export function depurarDetalle(valor: unknown): unknown {
   return valor;
 }
 
-/** Bitácora institucional (RNF-04) y bitácora de intentos de ingreso (HU07-E2). */
+/** Bitácora institucional (RNF-04) y bitácora de intentos de ingreso (HU07-E2, y el bloqueo de HU07-E3). */
 @Injectable()
 export class AuditoriaService {
   constructor(private readonly repositorio: AuditoriaRepository) {}

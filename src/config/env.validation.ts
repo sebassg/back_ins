@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Contrato de configuración de la aplicación. Si falta una variable o viene
  * con un valor inválido, el proceso NO arranca: es preferible fallar al
  * iniciar que descubrir en producción que, por ejemplo, el enlace de
- * recuperación de contraseña nunca venció (HU07-E3).
+ * recuperación de contraseña nunca venció (HU07-E8).
  *
  * Las duraciones se expresan como las acepta @nestjs/authentication:
  * milisegundos o una cadena tipo '15m', '30m', '30d'.

@@ -154,7 +154,7 @@ describe('AuthService.iniciarSesion', () => {
     );
   });
 
-  it('HU07-E2: al quinto fallo bloquea 15 minutos y lo audita', async () => {
+  it('HU07-E3: al quinto fallo bloquea 15 minutos y lo audita', async () => {
     const { servicio, credenciales, auditoria } = crear({ valida: false });
     credenciales.sumarIntentoFallido.mockResolvedValue(5);
 
@@ -230,7 +230,7 @@ describe('AuthService.renovar', () => {
 });
 
 describe('AuthService: enlaces', () => {
-  it('HU07-E3: un enlace inválido, usado o vencido responde 400', async () => {
+  it('HU07-E8: un enlace inválido, usado o vencido responde 400', async () => {
     const { servicio, recuperacion } = crear();
     recuperacion.reset.mockResolvedValue(null);
 

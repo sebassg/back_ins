@@ -38,8 +38,10 @@ Cada petición atraviesa las mismas tres capas, siempre en el mismo sentido:
 Controller  ── HTTP: recibe el DTO, lo valida, traduce el resultado a códigos de estado.
    │           No contiene reglas de negocio.
    ▼
-Service     ── Las reglas: los 5 intentos de HU07-E2, los 15 minutos de bloqueo,
-   │           los 30 minutos del enlace de HU07-E3, qué se audita.
+Service     ── Las reglas: el mensaje genérico de HU07-E2, los 5 intentos y los
+   │           15 minutos de bloqueo de HU07-E3, el enlace de recuperación de
+   │           30 minutos y un solo uso (HU07-E6, HU07-E7 y HU07-E8),
+   │           qué se audita.
    │           No sabe de HTTP ni escribe SQL.
    ▼
 Repository  ── Acceso a datos con TypeORM sobre las tablas de db/.
@@ -58,16 +60,19 @@ minutos" no debería necesitar un contenedor de MariaDB corriendo.
 ```
 src/modules/auth/
 ├── auth.module.ts
-├── auth.controller.ts        HTTP: DTOs, códigos, cabeceras
-├── auth.service.ts           reglas: 5 intentos, 15 min, 30 min
-├── dto/                      forma de la petición y de la respuesta
-├── entities/                 mapeo TypeORM de las tablas de db/
-├── repositories/             consultas
-├── policies/                 quién puede qué (HU12-E2)
-└── stores/                   adaptadores de @nestjs/authentication
+├── auth.controller.ts             HTTP: DTOs, códigos, cabeceras
+├── auth.service.ts                reglas: 5 intentos, 15 min, 30 min
+├── correos.service.ts             los correos de activación y recuperación
+├── jwt.provider.ts                lee el usuario del access token, sin consultar la base
+├── credenciales.repository.ts     escrituras sobre `credencial` sin carreras
+├── dto/                           forma de la petición y de la respuesta
+├── handlers/                      los enlaces de correo: activación y recuperación
+├── policies/                      quién puede qué (HU12-E2)
+└── stores/                        adaptadores de @nestjs/authentication
 ```
 
-El módulo de HU01 sigue la misma forma, sin `entities/` ni `stores/`:
+El módulo de HU01 sigue la misma forma, sin `handlers/`, `policies/` ni
+`stores/`:
 
 ```
 src/modules/estudiantes/
@@ -75,7 +80,7 @@ src/modules/estudiantes/
 ├── estudiantes.controller.ts   HTTP: DTOs, 201, 409 con el campo en conflicto
 ├── grupos.controller.ts        los grupos, para poder elegir el del estudiante
 ├── estudiantes.service.ts      reglas: duplicidad, reutilizar al acudiente, activación
-├── estudiantes.repository.ts   la transacción de HU01-E1 y las consultas
+├── estudiantes.repository.ts   la transacción de HU01.1-E1 y las consultas
 ├── estudiante.types.ts         los ENUM del dominio y la forma de la ficha
 └── dto/                        esquemas zod de la petición
 ```
@@ -90,7 +95,9 @@ en el módulo que es su dueño, y la transacción vive en un solo lugar.
 src/
 ├── config/      validación del .env con zod; la app no arranca si falta algo
 ├── database/    conexión a MariaDB (synchronize: false)
-├── common/      decoradores, filtros e interceptores compartidos
+├── common/      dos ayudantes: `sql.ts` (filas afectadas y fechas del driver de
+│               MariaDB) y `contexto-peticion.ts` (el dispositivo y el motivo de
+│               revocación que los stores necesitan y sus contratos no llevan)
 ├── salud/       endpoint de estado
 └── modules/     un módulo por área del dominio
 ```
@@ -116,10 +123,10 @@ src/
 | `pases` | HU02, HU03 | Código QR del titular y autorizaciones temporales a terceros |
 | `entregas` | HU04, HU06 | Validación en portería, registro de la entrega y alertas |
 | `restricciones` | HU05, HU06 | Restricciones de custodia con soporte legal e incidentes |
-| `excepciones` | HU08 | Autorizaciones de emergencia aprobadas por coordinación |
+| `excepciones` | HU08 | Autorizaciones de emergencia aprobadas por el personal administrativo (coordinación) |
 | `excusas` | HU09 | Excusas médicas y retiro anticipado |
 | `jornada` | HU11 | Cambios en la hora de salida y su notificación |
-| `auditoria` | HU10, RNF-04 | Escritura de la bitácora y los reportes del rector |
+| `auditoria` | HU10, RNF-04 | Escritura de la bitácora y los reportes del personal administrativo (rectoría) |
 
 Los módulos se organizan **por área del dominio, no por capa técnica**: no existe
 una carpeta `controllers/` con todos los controladores. La regla para ubicar un

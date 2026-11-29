@@ -67,7 +67,7 @@ export class AuthController {
     return this.auth.cerrarSesion(dto.refreshToken);
   }
 
-  /** HU07-E3: la respuesta es la misma exista o no el documento. */
+  /** HU07-E6: la respuesta es la misma exista o no el documento. */
   @Throttle(LIMITE_ESTRICTO)
   @Post('recuperar-contrasena')
   @HttpCode(HttpStatus.ACCEPTED)
