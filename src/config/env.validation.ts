@@ -37,9 +37,9 @@ export const esquemaEnv = z.object({
   JWT_AUDIENCE: z.string().min(1),
   ACCESS_TOKEN_TTL: duracion.default('15m'),
   REFRESH_TOKEN_TTL: duracion.default('30d'),
+  // El techo de una sesión es este: es lo que se escribe en `sesion.expira_en`.
+  // No hay cierre por inactividad; el backlog lo decidió así.
   REFRESH_TOKEN_ABSOLUTE_TTL: duracion.default('90d'),
-  SESSION_ABSOLUTE_TTL: duracion.default('7d'),
-  SESSION_IDLE_TTL: duracion.default('1d'),
 
   // Reglas de negocio de HU07
   MAX_INTENTOS_LOGIN: z.coerce.number().int().min(1).default(5),
