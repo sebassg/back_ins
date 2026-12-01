@@ -7,7 +7,7 @@ import { EstudiantesService } from './estudiantes.service.js';
 import { GruposController } from './grupos.controller.js';
 
 /**
- * HU01: estudiantes, grupos y su vínculo con los acudientes.
+ * EP01: estudiantes, grupos y su vínculo con los acudientes.
  *
  * La cuenta del acudiente la escribe `UsuariosRepository`, que es de su
  * módulo; aquí se compone la transacción que registra todo de una vez.

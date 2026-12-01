@@ -39,7 +39,7 @@ export interface CuentaParaLogin {
   bloqueadoHasta: Date | null;
 }
 
-/** Perfil público de un usuario: lo que la app necesita para armar el menú (HU12-E6). */
+/** Perfil público de un usuario: lo que la app necesita para armar el menú (HU27-E6). */
 export interface PerfilUsuario {
   uuid: string;
   tipoDocumento: string;

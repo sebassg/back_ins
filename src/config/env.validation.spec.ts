@@ -14,7 +14,7 @@ const entornoBase = {
 };
 
 describe('validarEnv', () => {
-  it('aplica los valores por omisión de las reglas de HU07', () => {
+  it('aplica los valores por omisión de las reglas de HU12', () => {
     const env = validarEnv({ ...entornoBase });
 
     expect(env.MAX_INTENTOS_LOGIN).toBe(5);

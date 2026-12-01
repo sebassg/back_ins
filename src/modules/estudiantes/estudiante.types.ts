@@ -58,7 +58,7 @@ export interface AutorizacionDatos {
   revocadoEn: Date | null;
 }
 
-/** La ficha completa que HU01.2-E2 muestra al buscar un estudiante. */
+/** La ficha completa que HU02-E2 muestra al buscar un estudiante. */
 export interface FichaEstudiante {
   uuid: string;
   tipoDocumento: TipoDocumento;
@@ -71,12 +71,12 @@ export interface FichaEstudiante {
   acudientes: AcudienteDeEstudiante[];
   autorizacionDatos: AutorizacionDatos | null;
   creadoEn: Date;
-  /** HU01.2-E2: la fecha y el usuario del último cambio. */
+  /** HU02-E2: la fecha y el usuario del último cambio. */
   actualizadoEn: Date;
   actualizadoPor: string | null;
 }
 
-/** Una fila del listado de búsqueda (HU01.2-E1). */
+/** Una fila del listado de búsqueda (HU02-E1). */
 export interface ResumenEstudiante {
   uuid: string;
   numeroDocumento: string;

@@ -14,7 +14,7 @@ export class UsuariosService {
     private readonly auditoria: AuditoriaService,
   ) {}
 
-  /** HU12-E6: el perfil y el rol con los que la app arma el menú (HU12-E1). */
+  /** HU27-E6: el perfil y el rol con los que la app arma el menú (HU27-E1). */
   async perfil(uuid: string): Promise<PerfilUsuario> {
     const perfil = await this.usuarios.perfil(uuid);
     if (!perfil) {
@@ -24,8 +24,8 @@ export class UsuariosService {
   }
 
   /**
-   * HU13.4-E1: desactiva a un funcionario. Cerrar sus sesiones abiertas es el
-   * efecto que pide HU12-E3. Sus
+   * HU31-E1: desactiva a un funcionario. Cerrar sus sesiones abiertas es el
+   * efecto que pide HU27-E3. Sus
    * access tokens vigentes expiran solos en 15 minutos como máximo; ninguna
    * renovación posterior funciona, porque la sesión quedó revocada.
    */

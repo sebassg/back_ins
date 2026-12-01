@@ -27,7 +27,7 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app, applies `helmet()`, sets the global prefix `api/v1` (so every route lives under `/api/v1/...` — an e2e test or a `curl` without it gets a 404) and listens on `PORT` (3000 by default). `src/app.module.ts` is the root module that imports the others; it also registers `ThrottlerGuard` as an `APP_GUARD` (100 req/min under the `general` throttler) and `StandardSchemaValidationPipe` as an `APP_PIPE`. `AuthenticationModule` and `AuthorizationModule` are registered inside `src/modules/auth/auth.module.ts`, not at the root, and they install global guards: every route needs `@Public()`, `@Can()` or `@Can.Anyone()`, or it is denied. Unit tests sit beside the code as `*.spec.ts` and the e2e specs are in `test/` (`app`, `auth`, `estudiantes`); Vitest runs them (`npm test`, `npm run test:e2e`).
+In this project, `src/main.ts` creates the app, applies `helmet()`, sets the global prefix `api/v1` (so every route lives under `/api/v1/...` — an e2e test or a `curl` without it gets a 404) and listens on `PORT` (3000 by default). `src/app.module.ts` is the root module that imports the others; it also registers `ThrottlerGuard` as an `APP_GUARD` (100 req/min under the `general` throttler) and `StandardSchemaValidationPipe` as an `APP_PIPE`. `AuthenticationModule` and `AuthorizationModule` are registered inside `src/modules/auth/auth.module.ts`, not at the root, and they install global guards: every route needs `@Public()`, `@Can()` or `@Can.Anyone()`, or it is denied. Unit tests sit beside the code as `*.spec.ts` and the e2e specs are in `test/` (`app`, `auth`, `estudiantes`, `limite-peticiones`); Vitest runs them (`npm test`, `npm run test:e2e`).
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 
@@ -35,18 +35,17 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 
 API del sistema de retiro seguro de estudiantes de la I.E. Esteban Ochoa
 (Equipo 1.1). El backlog vive en `../docs/backlog/` (repositorio vecino, no este):
-define **15 historias** en el Product Backlog oficial (HU01–HU15, identificador
-plano) y **34** en el detallado, divididas por operación — 40 archivos `HU*.md`,
-que son 6 épicas sin escenarios propios más esas 34 historias, con **151**
-escenarios en total.
+define **34 historias** (HU01–HU34, identificador plano, divididas por operación)
+en un solo Product Backlog — 40 archivos `HU*.md`/`EP*.md`, que son 6 épicas
+índice sin escenarios propios más esas 34 historias, con **151** escenarios.
 
-El **Sprint 1 ya está entregado** (23 pts): HU07 (acceso del acudiente), HU12
-(acceso del personal por rol), HU14 (activación de la cuenta y ciclo de la
-sesión) y las tres historias de HU01 — HU01.1 registrar estudiante, HU01.2
-consultarlos, HU01.3 actualizar la ficha; de HU01 hay API probada pero ninguna
-pantalla. El **siguiente es el Sprint 2** (22 pts): HU13.1 a HU13.5 (cuentas del
+El **Sprint 1 ya está entregado** (23 pts): HU12 (acceso del acudiente), HU27
+(acceso del personal por rol), HU33 (activación de la cuenta y ciclo de la
+sesión) y las tres historias de EP01 — HU01 registrar estudiante, HU02
+consultarlos, HU03 actualizar la ficha; de EP01 hay API probada pero ninguna
+pantalla. El **siguiente es el Sprint 2** (22 pts): HU28 a HU32 (cuentas del
 personal: crear, consultar, cambiar rol, desactivar/reactivar, asignar docente
-titular), HU02 (pase QR del titular) y HU03 (autorización a un tercero). El plan
+titular), HU04 (pase QR del titular) y HU05 (autorización a un tercero). El plan
 está en `../docs/backlog/plan-de-sprints.md` y el mapa historia↔código en
 `../docs/backlog/trazabilidad.md`: consúltelos antes de dar por pendiente o por
 hecha una historia.
@@ -78,14 +77,14 @@ hecha una historia.
   están en `db/README.md`: léalo antes de tocar las tablas de usuarios o de
   sesión.
 - **Once tablas, separadas por responsabilidad.** Las siete de
-  `001_hu07_hu12_autenticacion.sql` (HU07, HU12 y HU14): `usuario` (quién es la
+  `001_hu07_hu12_autenticacion.sql` (HU12, HU27 y HU33): `usuario` (quién es la
   persona), `credencial` (1:1, lo que cambia al entrar: hash, intentos fallidos,
   bloqueo), `sesion` (una por inicio de sesión, es la *familia* de refresh tokens
   y es lo que se revoca), `refresh_token` (los tokens que rotan dentro de una
   sesión), `token_correo` (los enlaces enviados al correo registrado: activación
-  —HU14— y recuperación —HU07—), `intento_login` (bitácora de intentos, alimenta
+  —HU33— y recuperación —HU12—), `intento_login` (bitácora de intentos, alimenta
   la regla de los cinco fallos) y `auditoria` (bitácora institucional inmutable,
-  RNF-04). Las cuatro que añadió `002_hu01_estudiantes.sql` (HU01): `grupo` (el
+  RNF-04). Las cuatro que añadió `002_hu01_estudiantes.sql` (EP01): `grupo` (el
   curso de preescolar y su hora de salida, que es del grupo y no del estudiante),
   `estudiante` (quién es el menor; no cuelga de `usuario` porque un niño de
   preescolar no inicia sesión), `acudiente_estudiante` (quién responde por él y
@@ -118,17 +117,17 @@ hecha una historia.
   guarde sesiones: la sesión real vive en la tabla `sesion`. El propio módulo lo
   explica en sus comentarios; no lo quite creyendo que sobra.
 - **Reglas del backlog que el código debe sostener** (los identificadores son los
-  del backlog detallado, `../docs/backlog/HU*.md`): mensaje de error genérico ante
-  credenciales incorrectas (HU07-E2) y bloqueo de 15 minutos al quinto intento
-  fallido (HU07-E3); enlace de recuperación válido por 30 minutos y de un solo uso
-  (HU07-E6 al emitirlo, HU07-E7 al restablecer con él, HU07-E8 al rechazarlo
-  vencido o ya usado); desactivar a un funcionario es HU13.4-E1, y que al hacerlo
-  se cierren sus sesiones abiertas es el efecto que exige HU12-E3; los guards
-  niegan por omisión (HU12-E2); `auditoria` e `intento_login` son inmutables
+  del backlog, `../docs/backlog/HU*.md`): mensaje de error genérico ante
+  credenciales incorrectas (HU12-E2) y bloqueo de 15 minutos al quinto intento
+  fallido (HU12-E3); enlace de recuperación válido por 30 minutos y de un solo uso
+  (HU12-E6 al emitirlo, HU12-E7 al restablecer con él, HU12-E8 al rechazarlo
+  vencido o ya usado); desactivar a un funcionario es HU31-E1, y que al hacerlo
+  se cierren sus sesiones abiertas es el efecto que exige HU27-E3; los guards
+  niegan por omisión (HU27-E2); `auditoria` e `intento_login` son inmutables
   (RNF-04); nunca se registran contraseñas, tokens ni datos sensibles de un menor
   en bitácoras o logs (Ley 1581 de 2012, RNF-03).
   Cuidado al leer código o documentos viejos: la numeración del V1 daba tres
-  escenarios por historia y la conciliación la reemplazó, así que `HU07-E3`
+  escenarios por historia y la conciliación la reemplazó, así que `HU12-E3`
   significaba *recuperación* y hoy es *bloqueo al quinto fallo*. Verifique
   cualquier cita contra `grep '^### HU' ../docs/backlog/HU*.md` antes de copiarla.
 - `npm install` usa `--legacy-peer-deps` por un fallo de npm 10.9 al resolver el

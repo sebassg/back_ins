@@ -114,7 +114,7 @@ async function errorDe(promesa: Promise<unknown>) {
   throw new Error('se esperaba un error');
 }
 
-describe('EstudiantesService.registrar (HU01.1-E1)', () => {
+describe('EstudiantesService.registrar (HU01-E1)', () => {
   it('registra la ficha, abre la cuenta del acudiente y le envía la activación', async () => {
     const { servicio, estudiantes, activacion } = crear();
 
@@ -175,7 +175,7 @@ describe('EstudiantesService.registrar (HU01.1-E1)', () => {
   });
 });
 
-describe('EstudiantesService.registrar (HU01.1-E2 y HU01.1-E3)', () => {
+describe('EstudiantesService.registrar (HU01-E2 y HU01-E3)', () => {
   it('rechaza el documento de un estudiante ya registrado señalando el campo', async () => {
     const { servicio, estudiantes } = crear({ documentoRegistrado: true });
 
@@ -247,7 +247,7 @@ describe('EstudiantesService.registrar (HU01.1-E2 y HU01.1-E3)', () => {
   });
 });
 
-describe('EstudiantesService (HU01.2 y HU01.3)', () => {
+describe('EstudiantesService (HU02 y HU03)', () => {
   it('deja constancia de quién actualizó la ficha', async () => {
     const { servicio, estudiantes, auditoria } = crear();
 

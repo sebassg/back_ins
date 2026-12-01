@@ -38,9 +38,9 @@ Cada petición atraviesa las mismas tres capas, siempre en el mismo sentido:
 Controller  ── HTTP: recibe el DTO, lo valida, traduce el resultado a códigos de estado.
    │           No contiene reglas de negocio.
    ▼
-Service     ── Las reglas: el mensaje genérico de HU07-E2, los 5 intentos y los
-   │           15 minutos de bloqueo de HU07-E3, el enlace de recuperación de
-   │           30 minutos y un solo uso (HU07-E6, HU07-E7 y HU07-E8),
+Service     ── Las reglas: el mensaje genérico de HU12-E2, los 5 intentos y los
+   │           15 minutos de bloqueo de HU12-E3, el enlace de recuperación de
+   │           30 minutos y un solo uso (HU12-E6, HU12-E7 y HU12-E8),
    │           qué se audita.
    │           No sabe de HTTP ni escribe SQL.
    ▼
@@ -67,11 +67,11 @@ src/modules/auth/
 ├── credenciales.repository.ts     escrituras sobre `credencial` sin carreras
 ├── dto/                           forma de la petición y de la respuesta
 ├── handlers/                      los enlaces de correo: activación y recuperación
-├── policies/                      quién puede qué (HU12-E2)
+├── policies/                      quién puede qué (HU27-E2)
 └── stores/                        adaptadores de @nestjs/authentication
 ```
 
-El módulo de HU01 sigue la misma forma, sin `handlers/`, `policies/` ni
+El módulo de EP01 sigue la misma forma, sin `handlers/`, `policies/` ni
 `stores/`:
 
 ```
@@ -80,7 +80,7 @@ src/modules/estudiantes/
 ├── estudiantes.controller.ts   HTTP: DTOs, 201, 409 con el campo en conflicto
 ├── grupos.controller.ts        los grupos, para poder elegir el del estudiante
 ├── estudiantes.service.ts      reglas: duplicidad, reutilizar al acudiente, activación
-├── estudiantes.repository.ts   la transacción de HU01.1-E1 y las consultas
+├── estudiantes.repository.ts   la transacción de HU01-E1 y las consultas
 ├── estudiante.types.ts         los ENUM del dominio y la forma de la ficha
 └── dto/                        esquemas zod de la petición
 ```
@@ -109,7 +109,7 @@ src/
   implementación contra MariaDB. Es arquitectura hexagonal en pequeño, impuesta
   por el framework, y conviene respetar sus reglas de escritura condicional y
   atomicidad (están documentadas en los typings del paquete).
-- **`policies/` no son tablas.** El control de acceso de HU12-E2 se expresa en
+- **`policies/` no son tablas.** El control de acceso de HU27-E2 se expresa en
   código, con las políticas de `@nestjs/authorization`, sobre el ENUM
   `usuario.rol`. Ver `db/README.md` para el porqué de no tener tablas de permisos.
 
@@ -117,16 +117,16 @@ src/
 
 | Módulo | Historias | Qué contiene |
 |---|---|---|
-| `auth` | HU07, HU12 | Inicio de sesión, renovación, cierre, activación y recuperación. Políticas por rol |
-| `usuarios` | HU01, HU12 | Provisión de cuentas, consulta y desactivación |
-| `estudiantes` | HU01 | Estudiantes, grupos y su vínculo con acudientes |
-| `pases` | HU02, HU03 | Código QR del titular y autorizaciones temporales a terceros |
-| `entregas` | HU04, HU06 | Validación en portería, registro de la entrega y alertas |
-| `restricciones` | HU05, HU06 | Restricciones de custodia con soporte legal e incidentes |
-| `excepciones` | HU08 | Autorizaciones de emergencia aprobadas por el personal administrativo (coordinación) |
-| `excusas` | HU09 | Excusas médicas y retiro anticipado |
-| `jornada` | HU11 | Cambios en la hora de salida y su notificación |
-| `auditoria` | HU10, RNF-04 | Escritura de la bitácora y los reportes del personal administrativo (rectoría) |
+| `auth` | HU12, HU27 | Inicio de sesión, renovación, cierre, activación y recuperación. Políticas por rol |
+| `usuarios` | EP01, HU27 | Provisión de cuentas, consulta y desactivación |
+| `estudiantes` | EP01 | Estudiantes, grupos y su vínculo con acudientes |
+| `pases` | HU04, HU05 | Código QR del titular y autorizaciones temporales a terceros |
+| `entregas` | HU06, HU11 | Validación en portería, registro de la entrega y alertas |
+| `restricciones` | EP02, HU11 | Restricciones de custodia con soporte legal e incidentes |
+| `excepciones` | EP03 | Autorizaciones de emergencia aprobadas por el personal administrativo (coordinación) |
+| `excusas` | EP04 | Excusas médicas y retiro anticipado |
+| `jornada` | EP05 | Cambios en la hora de salida y su notificación |
+| `auditoria` | HU22, RNF-04 | Escritura de la bitácora y los reportes del personal administrativo (rectoría) |
 
 Los módulos se organizan **por área del dominio, no por capa técnica**: no existe
 una carpeta `controllers/` con todos los controladores. La regla para ubicar un

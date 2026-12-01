@@ -14,9 +14,9 @@ db/
 
 **Las dos semillas son obligatorias, no decorativas.**
 `001_usuario_administrador_inicial.sql` crea la primera cuenta administrativa
-—en `PENDIENTE_ACTIVACION` y sin contraseña (HU14-E7)—, que es la única forma de
+—en `PENDIENTE_ACTIVACION` y sin contraseña (HU33-E7)—, que es la única forma de
 entrar a un sistema recién instalado. `002_grupos_preescolar.sql` crea los dos
-grupos de transición, y sin ellos `POST estudiantes` no funciona: HU01.1-E1 exige
+grupos de transición, y sin ellos `POST estudiantes` no funciona: HU01-E1 exige
 elegir el grupo del estudiante y no hay endpoint que cree grupos. Ambas son
 idempotentes.
 
@@ -43,7 +43,7 @@ rompe nada ni duplica datos.
   insensible a acentos haría que `victim@exämple.com` encontrara la cuenta de
   `victim@example.com` y le mandara su enlace de recuperación.
 - **La aplicación nunca borra un usuario ni un registro de bitácora**: cambia el
-  estado (HU13.4-E4). Es una política de la aplicación, y conviene no leerla como
+  estado (HU31-E4). Es una política de la aplicación, y conviene no leerla como
   una garantía del esquema: `credencial`, `sesion` y `token_correo` están en
   `ON DELETE CASCADE` desde `usuario`, y `refresh_token` cascadea en cadena a
   través de `sesion`, así que un `DELETE FROM usuario` ejecutado a mano se
@@ -54,18 +54,18 @@ rompe nada ni duplica datos.
 
 ## Las once tablas
 
-Siete son de la autenticación (migración 001: HU07, HU12 y también HU14, aunque
+Siete son de la autenticación (migración 001: HU12, HU27 y también HU33, aunque
 el nombre del script no la nombre) y cuatro del registro de estudiantes
-(migración 002: HU01.1, HU01.2 y HU01.3).
+(migración 002: HU01, HU02 y HU03).
 
 | Tabla | Responsabilidad |
 |---|---|
 | `usuario` | Quién es la persona: documento, nombre, contacto, `rol` y `estado` |
 | `credencial` | 1:1 con usuario. Lo que cambia al entrar: hash, intentos fallidos, bloqueo, último ingreso |
-| `sesion` | Una fila por inicio de sesión. Es lo que se revoca (HU14) |
-| `refresh_token` | Los tokens que rotan dentro de una sesión (HU14) |
-| `token_correo` | Enlaces de activación (HU14) y de recuperación (HU07) |
-| `intento_login` | Bitácora de intentos de ingreso (HU07-E2; insumo del bloqueo de HU07-E3) |
+| `sesion` | Una fila por inicio de sesión. Es lo que se revoca (HU33) |
+| `refresh_token` | Los tokens que rotan dentro de una sesión (HU33) |
+| `token_correo` | Enlaces de activación (HU33) y de recuperación (HU12) |
+| `intento_login` | Bitácora de intentos de ingreso (HU12-E2; insumo del bloqueo de HU12-E3) |
 | `auditoria` | Bitácora institucional inmutable (RNF-04) |
 | `grupo` | El curso de preescolar: jornada, hora de salida y docente titular |
 | `estudiante` | Quién es el menor. No tiene cuenta ni credencial |
@@ -92,9 +92,9 @@ Un solo mecanismo para la app móvil y para el panel web: **access token JWT de
 3. **Una fila de `sesion` es un inicio de sesión, no una petición.** Guarda el
    dispositivo, la IP y el momento del último uso, que es lo que alimenta una
    pantalla de "dispositivos activos" y la auditoría.
-4. **Revocar es una sola sentencia.** Desactivar a un funcionario es HU13.4-E1;
+4. **Revocar es una sola sentencia.** Desactivar a un funcionario es HU31-E1;
    que al hacerlo se cierren sus sesiones abiertas es el efecto que exige
-   HU12-E3, y aquí es esto:
+   HU27-E3, y aquí es esto:
 
    ```sql
    UPDATE sesion
@@ -115,17 +115,17 @@ Duraciones (configurables en `.env`): access 15 min · refresh 30 d · sesión 9
 
 | Rol | Quién es | Qué hace en el backlog |
 |---|---|---|
-| `ACUDIENTE` | Acudiente titular del estudiante | Genera su pase QR (HU02), autoriza terceros (HU03), envía excusas médicas (HU09) |
-| `DOCENTE` | Docente a cargo de un grupo | Valida la entrega en portería (HU04), recibe alertas (HU06), notifica cambios de hora (HU11) |
-| `ADMINISTRATIVO` | Secretaría, coordinación y rectoría | Gestiona estudiantes y cuentas (HU01, HU12), restricciones (HU05), excepciones (HU08) y reportes (HU10) |
+| `ACUDIENTE` | Acudiente titular del estudiante | Genera su pase QR (HU04), autoriza terceros (HU05), envía excusas médicas (EP04) |
+| `DOCENTE` | Docente a cargo de un grupo | Valida la entrega en portería (HU06), recibe alertas (HU11), notifica cambios de hora (EP05) |
+| `ADMINISTRATIVO` | Secretaría, coordinación y rectoría | Gestiona estudiantes y cuentas (EP01, HU27), restricciones (EP02), excepciones (EP03) y reportes (HU22) |
 
 Los tres cargos administrativos comparten pantallas y se diferencian en permisos,
-no en funcionalidad, así que comparten rol. El control de acceso de HU12-E2 se
+no en funcionalidad, así que comparten rol. El control de acceso de HU27-E2 se
 expresa en código, con las políticas de `@nestjs/authorization`, no en datos.
 
 > **Si más adelante hace falta más detalle.** El día que la institución pida, por
-> ejemplo, que solo rectoría exporte el reporte oficial (HU10-E4, con el control de acceso por
-> rol de HU10-E5) o separar
+> ejemplo, que solo rectoría exporte el reporte oficial (HU22-E4, con el control de acceso por
+> rol de HU22-E5) o separar
 > coordinación de secretaría, el camino es agregar `rol`, `permiso` y
 > `rol_permiso` en una migración posterior y convertir el ENUM en una llave
 > foránea. Se decidió no construirlo todavía porque ninguna historia del backlog
@@ -134,9 +134,9 @@ expresa en código, con las políticas de `@nestjs/authorization`, no en datos.
 
 ## 3. Cómo se registran los usuarios
 
-HU07-E1 parte de una cuenta **creada por la institución**: no hay auto-registro.
-Crearla es HU01.1-E1 para el acudiente —su cuenta nace con el registro de su
-estudiante— y HU13.1-E1 para un funcionario; activarla es HU14-E1. El flujo es de
+HU12-E1 parte de una cuenta **creada por la institución**: no hay auto-registro.
+Crearla es HU01-E1 para el acudiente —su cuenta nace con el registro de su
+estudiante— y HU28-E1 para un funcionario; activarla es HU33-E1. El flujo es de
 provisión más activación, y es el mismo para los dos:
 
 ```
@@ -148,7 +148,7 @@ provisión más activación, y es el mismo para los dos:
    → token_correo (proposito = 'email-verification')
 3. El usuario abre el enlace y define SU propia contraseña.
    → credencial.hash_contrasena = scrypt(...), usuario.estado = 'ACTIVO'
-4. Ya puede iniciar sesión con su número de documento (HU07-E1).
+4. Ya puede iniciar sesión con su número de documento (HU12-E1).
 ```
 
 Nadie —ni la secretaría ni el equipo de desarrollo— conoce la contraseña de un
@@ -166,10 +166,10 @@ activar no había contraseña previa. Por esa diferencia de vigencia, la
 activación usa el flujo `email-verification` de `@nestjs/authentication` y la
 recuperación el de `password-reset`: cada uno tiene su propio TTL.
 
-## 4. Recuperación de contraseña (HU07-E6, HU07-E7, HU07-E8)
+## 4. Recuperación de contraseña (HU12-E6, HU12-E7, HU12-E8)
 
 ```
-1. El acudiente ingresa su número de documento.                     (HU07-E6)
+1. El acudiente ingresa su número de documento.                     (HU12-E6)
 2. El sistema busca la cuenta y responde SIEMPRE lo mismo, exista o no:
    "Si el documento está registrado, enviamos un enlace al correo de la
    institución". (No se revela qué documentos existen.)
@@ -177,16 +177,16 @@ recuperación el de `password-reset`: cada uno tiene su propio TTL.
    escriba en el formulario—, válido 30 minutos y de un solo uso.
    → token_correo.expira_en = ahora + 30 min
 4. Al restablecer: se guarda el nuevo hash, se borran los demás enlaces
-   pendientes y se revocan todas las sesiones del usuario.          (HU07-E7)
-5. Un enlace vencido, ya usado o invalidado se rechaza.             (HU07-E8)
+   pendientes y se revocan todas las sesiones del usuario.          (HU12-E7)
+5. Un enlace vencido, ya usado o invalidado se rechaza.             (HU12-E8)
 ```
 
 La columna `huella` guarda el SHA-256 del hash de contraseña vigente al emitir el
 enlace: si la contraseña cambia por cualquier vía, los enlaces enviados antes
 quedan inservibles. Es la tercera forma de que un enlace deje de servir, junto
-con el vencimiento y el uso único, y las tres son HU07-E8.
+con el vencimiento y el uso único, y las tres son HU12-E8.
 
-## 5. Bloqueo por intentos fallidos (HU07-E3)
+## 5. Bloqueo por intentos fallidos (HU12-E3)
 
 - Cada intento se registra en `intento_login` (con `usuario_id` nulo si el
   documento no existe, para no revelar qué documentos están registrados).
@@ -196,7 +196,7 @@ con el vencimiento y el uso único, y las tres son HU07-E8.
   `CUENTA_BLOQUEADA` en `auditoria`.
 - Mientras está bloqueada, la respuesta es siempre el mismo mensaje genérico
   ("Usuario o contraseña incorrectos"), sin decir cuál de los dos falló: ese
-  mensaje es HU07-E2 y rige también fuera del bloqueo. El motivo real sí queda
+  mensaje es HU12-E2 y rige también fuera del bloqueo. El motivo real sí queda
   guardado, en `intento_login.motivo_fallo`.
 - El bloqueo temporal **no es un estado del usuario**: es una fecha en
   `credencial`. Un bloqueo administrativo, que no levanta el reloj, es
@@ -233,7 +233,7 @@ REVOKE UPDATE, DELETE ON retiro_seguro.intento_login FROM 'retiro_app'@'%';
 `auditoria` y no hay un solo `SELECT` sobre ella en el backend: no existe
 `auditoria.controller.ts` y `auditoria.module.ts` solo exporta el servicio de
 escritura. Leerla —la bitácora filtrada, el historial de un estudiante, el
-reporte del periodo— es **HU10, pendiente**. Estas son las trece acciones que la
+reporte del periodo— es **HU22, pendiente**. Estas son las trece acciones que la
 aplicación emite hoy, y son los únicos valores que `auditoria.accion` contiene:
 
 | Dónde se escribe | Acciones |
@@ -250,7 +250,7 @@ Un intento de ingreso fallido **no** deja fila en `auditoria`: va a
 En `detalle` (JSON) nunca se guardan contraseñas, tokens ni datos sensibles del
 menor (Ley 1581 de 2012, RNF-03).
 
-## 7. Cómo se registran los estudiantes y sus acudientes (HU01)
+## 7. Cómo se registran los estudiantes y sus acudientes (EP01)
 
 El estudiante **no cuelga de `usuario`**: un niño de preescolar no inicia sesión,
 así que no tiene cuenta ni credencial. `usuario` es la tabla de quien entra al
@@ -258,10 +258,10 @@ sistema; `estudiante`, la de quien es retirado.
 
 Entre los dos está `acudiente_estudiante`, y es una tabla y no una columna
 `acudiente_id` por dos razones del propio backlog: un menor puede tener más de un
-adulto responsable (HU03 autoriza terceros, HU05 restringe a uno en particular) y
+adulto responsable (HU05 autoriza terceros, EP02 restringe a uno en particular) y
 un acudiente puede tener varios hijos en la institución. Con una columna, el
 segundo hermano obligaría a duplicar la cuenta de la madre; con la tabla, se
-reutiliza la que ya existe —y es exactamente lo que pide HU01.1-E5—.
+reutiliza la que ya existe —y es exactamente lo que pide HU01-E5—.
 
 **Un solo titular por estudiante lo garantiza la base de datos.** `titular` es un
 booleano, pero la unicidad no se puede expresar con un índice sobre él (dejaría
@@ -287,12 +287,12 @@ Dos estados que se parecen y no son lo mismo:
 
 | Columna | Qué significa | Quién lo cambia |
 |---|---|---|
-| `usuario.estado` | Si la persona puede entrar al sistema | HU13.4-E1 la operación (HU12-E3 el cierre de sus sesiones), `PATCH usuarios/:uuid/desactivar` |
-| `acudiente_estudiante.estado` | Si ese adulto sigue respondiendo por ese menor | HU01.3-E4, `PATCH estudiantes/:uuid/acudientes/:uuidAcudiente` |
+| `usuario.estado` | Si la persona puede entrar al sistema | HU31-E1 la operación (HU27-E3 el cierre de sus sesiones), `PATCH usuarios/:uuid/desactivar` |
+| `acudiente_estudiante.estado` | Si ese adulto sigue respondiendo por ese menor | HU03-E4, `PATCH estudiantes/:uuid/acudientes/:uuidAcudiente` |
 
 Y `estudiante.actualizado_por` duplica a propósito algo que ya está en
-`auditoria`: HU01.2-E2 exige mostrar en la ficha la fecha y el usuario del último
-cambio —que escribe HU01.3-E1 al actualizar—, y resolverlo con un JOIN a la
+`auditoria`: HU02-E2 exige mostrar en la ficha la fecha y el usuario del último
+cambio —que escribe HU03-E1 al actualizar—, y resolverlo con un JOIN a la
 bitácora en cada consulta sería un escaneo.
 La bitácora sigue siendo el rastro completo e inmutable; la columna es solo el
 último cambio.
@@ -301,29 +301,29 @@ La bitácora sigue siendo el rastro completo e inmutable; la columna es solo el
 
 | Historia / requisito | Dónde se cumple |
 |---|---|
-| HU07-E1 inicio de sesión con documento | `usuario.numero_documento` (UNIQUE global), `usuario.estado`, `credencial.hash_contrasena` |
-| HU07-E2 mensaje genérico con el motivo real guardado | `intento_login.motivo_fallo` |
-| HU07-E3 bloqueo de 15 min al quinto intento | `credencial.intentos_fallidos`, `credencial.bloqueado_hasta`, `intento_login` |
-| HU07-E6 enlace de recuperación válido 30 min | `token_correo` (`proposito='password-reset'`), `token_correo.expira_en` |
-| HU07-E7 restablecimiento con el enlace | `credencial.hash_contrasena` + `sesion.motivo_revocacion='CAMBIO_CONTRASENA'` |
-| HU07-E8 enlace vencido, usado o invalidado | `token_correo.expira_en`, `token_correo.huella`, la fila se consume y se borra |
-| HU12-E1 menú según el rol | `usuario.rol` (el JWT lo lleva en sus claims) |
-| HU12-E2 acceso denegado a otro rol | políticas de `@nestjs/authorization` sobre `usuario.rol` |
-| HU12-E3 al desactivar se cierran las sesiones | `UPDATE sesion SET revocada_en`, `motivo_revocacion='USUARIO_DESACTIVADO'` |
-| HU12-E6 perfil propio | `usuario` (nombres, documento, rol y correo) |
-| HU13.4-E1 desactivar la cuenta de un funcionario | `usuario.estado='INACTIVO'` |
-| HU14-E1 activación de la cuenta con el enlace | `token_correo` (`proposito='email-verification'`, 72 h), `usuario.estado` |
-| HU14-E4 la sesión continúa sin volver a entrar | `sesion` + `refresh_token` con rotación, `sesion.expira_en` (90 d) |
-| HU14-E5 detección de robo de la credencial | `refresh_token.usado_en` + `motivo_revocacion='REUSO_DETECTADO'` |
-| HU14-E7 primera cuenta administrativa | `seeds/001_usuario_administrador_inicial.sql` |
-| HU01.1-E1 registro de estudiante y acudiente titular | `estudiante`, `acudiente_estudiante.titular`, `usuario.creado_por` |
-| HU01.1-E3 documento del estudiante ya registrado | `uq_estudiante_documento`, `uq_usuario_documento`, `uq_usuario_correo` |
-| HU01.1-E5 reutilización de la cuenta para un hermano | `acudiente_estudiante` como tabla N:M, `uq_titular_por_estudiante` |
-| HU01.1-E7 autorización de tratamiento de datos | `autorizacion_tratamiento_datos`, `version_aviso` |
-| HU01.2-E1 búsqueda paginada | `ix_estudiante_apellidos`, `ix_estudiante_grupo_estado` |
-| HU01.2-E2 ficha con el rastro del último cambio | `estudiante.actualizado_por` + `actualizado_en` |
-| HU01.3-E1 actualizar la ficha | `estudiante.actualizado_por` (lo escribe esta operación) |
-| HU01.3-E2 actualizar el contacto del acudiente | `usuario.correo`, `usuario.telefono`, `acudiente_estudiante.parentesco` |
-| HU01.3-E4 desvincular a un acudiente | `acudiente_estudiante.estado` |
+| HU12-E1 inicio de sesión con documento | `usuario.numero_documento` (UNIQUE global), `usuario.estado`, `credencial.hash_contrasena` |
+| HU12-E2 mensaje genérico con el motivo real guardado | `intento_login.motivo_fallo` |
+| HU12-E3 bloqueo de 15 min al quinto intento | `credencial.intentos_fallidos`, `credencial.bloqueado_hasta`, `intento_login` |
+| HU12-E6 enlace de recuperación válido 30 min | `token_correo` (`proposito='password-reset'`), `token_correo.expira_en` |
+| HU12-E7 restablecimiento con el enlace | `credencial.hash_contrasena` + `sesion.motivo_revocacion='CAMBIO_CONTRASENA'` |
+| HU12-E8 enlace vencido, usado o invalidado | `token_correo.expira_en`, `token_correo.huella`, la fila se consume y se borra |
+| HU27-E1 menú según el rol | `usuario.rol` (el JWT lo lleva en sus claims) |
+| HU27-E2 acceso denegado a otro rol | políticas de `@nestjs/authorization` sobre `usuario.rol` |
+| HU27-E3 al desactivar se cierran las sesiones | `UPDATE sesion SET revocada_en`, `motivo_revocacion='USUARIO_DESACTIVADO'` |
+| HU27-E6 perfil propio | `usuario` (nombres, documento, rol y correo) |
+| HU31-E1 desactivar la cuenta de un funcionario | `usuario.estado='INACTIVO'` |
+| HU33-E1 activación de la cuenta con el enlace | `token_correo` (`proposito='email-verification'`, 72 h), `usuario.estado` |
+| HU33-E4 la sesión continúa sin volver a entrar | `sesion` + `refresh_token` con rotación, `sesion.expira_en` (90 d) |
+| HU33-E5 detección de robo de la credencial | `refresh_token.usado_en` + `motivo_revocacion='REUSO_DETECTADO'` |
+| HU33-E7 primera cuenta administrativa | `seeds/001_usuario_administrador_inicial.sql` |
+| HU01-E1 registro de estudiante y acudiente titular | `estudiante`, `acudiente_estudiante.titular`, `usuario.creado_por` |
+| HU01-E3 documento del estudiante ya registrado | `uq_estudiante_documento`, `uq_usuario_documento`, `uq_usuario_correo` |
+| HU01-E5 reutilización de la cuenta para un hermano | `acudiente_estudiante` como tabla N:M, `uq_titular_por_estudiante` |
+| HU01-E7 autorización de tratamiento de datos | `autorizacion_tratamiento_datos`, `version_aviso` |
+| HU02-E1 búsqueda paginada | `ix_estudiante_apellidos`, `ix_estudiante_grupo_estado` |
+| HU02-E2 ficha con el rastro del último cambio | `estudiante.actualizado_por` + `actualizado_en` |
+| HU03-E1 actualizar la ficha | `estudiante.actualizado_por` (lo escribe esta operación) |
+| HU03-E2 actualizar el contacto del acudiente | `usuario.correo`, `usuario.telefono`, `acudiente_estudiante.parentesco` |
+| HU03-E4 desvincular a un acudiente | `acudiente_estudiante.estado` |
 | RNF-03 protección de datos | hash scrypt, collation binaria, `uuid` público en vez del documento, `detalle` sin datos sensibles |
 | RNF-04 auditoría no modificable | triggers de `auditoria` e `intento_login` |

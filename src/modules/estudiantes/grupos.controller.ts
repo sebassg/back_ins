@@ -6,14 +6,14 @@ import { EstudiantesService } from './estudiantes.service.js';
 
 /**
  * Los grupos de preescolar, para poder elegir el del estudiante al
- * registrarlo (HU01.1-E1). Su gestión —crear grupos, asignar la docente
- * titular, cambiar la hora de salida— es de HU11.
+ * registrarlo (HU01-E1). Asignar la docente titular es HU32 y cambiar la
+ * hora de salida es HU23 (EP05).
  */
 @Controller('grupos')
 export class GruposController {
   constructor(private readonly estudiantes: EstudiantesService) {}
 
-  /** Lo ve también la docente: necesita su grupo para la portería (HU04). */
+  /** Lo ve también la docente: necesita su grupo para la portería (HU06). */
   @Can(RolPolicy, 'personal')
   @Get()
   listar(): Promise<Grupo[]> {

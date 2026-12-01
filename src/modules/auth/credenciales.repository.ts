@@ -52,7 +52,7 @@ export class CredencialesRepository {
   }
 
   /**
-   * Nueva contraseña por el enlace de recuperación (HU07-E7). Probar que se
+   * Nueva contraseña por el enlace de recuperación (HU12-E7). Probar que se
    * controla el correo registrado también levanta el bloqueo por intentos.
    */
   async fijarContrasena(uuid: string, hash: string): Promise<void> {

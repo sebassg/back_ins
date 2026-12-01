@@ -28,7 +28,7 @@ import type { Rol } from '../usuarios/usuario.types.js';
 import { UsuariosRepository } from '../usuarios/usuarios.repository.js';
 import { CredencialesRepository } from './credenciales.repository.js';
 
-/** HU07-E2: la única respuesta a un inicio de sesión fallido, sea cual sea la causa. */
+/** HU12-E2: la única respuesta a un inicio de sesión fallido, sea cual sea la causa. */
 export const MENSAJE_CREDENCIALES_INVALIDAS =
   'Usuario o contraseña incorrectos';
 export const MENSAJE_ENLACE_INVALIDO = 'El enlace no es válido o ya venció';
@@ -38,7 +38,7 @@ export interface SesionIniciada extends TokenPair {
 }
 
 /**
- * Reglas de acceso de HU07 y HU12. El controlador solo traduce HTTP; los
+ * Reglas de acceso de HU12 y HU27. El controlador solo traduce HTTP; los
  * repositorios solo escriben. Todo lo que decide quién entra está aquí.
  */
 @Injectable()
@@ -86,8 +86,8 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * HU07-E1 / HU12: inicio de sesión con número de documento y contraseña.
-   * HU07-E2: mensaje genérico siempre. El bloqueo al quinto fallo es HU07-E3.
+   * HU12-E1 / HU27: inicio de sesión con número de documento y contraseña.
+   * HU12-E2: mensaje genérico siempre. El bloqueo al quinto fallo es HU12-E3.
    */
   async iniciarSesion(
     numeroDocumento: string,
@@ -215,7 +215,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * HU07-E6: responde igual exista o no el documento, y en el mismo tiempo:
+   * HU12-E6: responde igual exista o no el documento, y en el mismo tiempo:
    * la búsqueda y el envío ocurren después de responder. El enlace va al
    * correo REGISTRADO, nunca a uno escrito en el formulario.
    */

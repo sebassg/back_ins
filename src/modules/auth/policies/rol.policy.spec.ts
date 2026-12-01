@@ -1,6 +1,6 @@
 import { RolPolicy } from './rol.policy.js';
 
-describe('RolPolicy (HU12-E2)', () => {
+describe('RolPolicy (HU27-E2)', () => {
   const politica = new RolPolicy();
   const acudiente = { uuid: 'a', rol: 'ACUDIENTE' as const };
   const docente = { uuid: 'd', rol: 'DOCENTE' as const };
