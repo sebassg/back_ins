@@ -34,7 +34,7 @@ const RESPUESTA_ENLACE = {
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
-  /** HU07-E1 / HU12-E1: documento y contraseña; devuelve tokens y el rol. */
+  /** HU12-E1 / HU27-E1: documento y contraseña; devuelve tokens y el rol. */
   @Throttle(LIMITE_ESTRICTO)
   @Post('iniciar-sesion')
   @HttpCode(HttpStatus.OK)
@@ -59,15 +59,19 @@ export class AuthController {
     return this.auth.renovar(dto.refreshToken);
   }
 
+  /**
+   * HU33-E6: siempre 204, también con un cuerpo que no trae una credencial:
+   * la respuesta no revela si la credencial existía (Anexo de HU33). Por eso
+   * el cuerpo se valida aquí y no con el pipe, que respondería 400.
+   */
   @Post('cerrar-sesion')
   @HttpCode(HttpStatus.NO_CONTENT)
-  cerrarSesion(
-    @Body({ schema: refreshTokenSchema }) dto: RefreshTokenDto,
-  ): Promise<void> {
-    return this.auth.cerrarSesion(dto.refreshToken);
+  async cerrarSesion(@Body() cuerpo: unknown): Promise<void> {
+    const dto = refreshTokenSchema.safeParse(cuerpo);
+    if (dto.success) await this.auth.cerrarSesion(dto.data.refreshToken);
   }
 
-  /** HU07-E6: la respuesta es la misma exista o no el documento. */
+  /** HU12-E6: la respuesta es la misma exista o no el documento. */
   @Throttle(LIMITE_ESTRICTO)
   @Post('recuperar-contrasena')
   @HttpCode(HttpStatus.ACCEPTED)

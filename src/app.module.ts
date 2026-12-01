@@ -1,7 +1,8 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
-import { APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AccesoDenegadoFilter } from './common/acceso-denegado.filter.js';
 import { validarEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuditoriaModule } from './modules/auditoria/auditoria.module.js';
@@ -19,7 +20,7 @@ import { SaludModule } from './salud/salud.module.js';
     }),
     // Límite general de peticiones. El inicio de sesión y los enlaces llevan
     // uno más estricto (@Throttle en AuthController), además del bloqueo por
-    // 5 intentos de HU07-E3.
+    // 5 intentos de HU12-E3.
     ThrottlerModule.forRoot({
       throttlers: [{ name: 'general', ttl: 60_000, limit: 100 }],
     }),
@@ -36,6 +37,8 @@ import { SaludModule } from './salud/salud.module.js';
     { provide: APP_GUARD, useExisting: ThrottlerGuard },
     // Valida @Body({ schema }) y @Param(..., { schema }) con los esquemas zod.
     { provide: APP_PIPE, useValue: new StandardSchemaValidationPipe() },
+    // HU27-E2: un 403 de una política responde con el mensaje del backlog.
+    { provide: APP_FILTER, useClass: AccesoDenegadoFilter },
   ],
 })
 export class AppModule {}

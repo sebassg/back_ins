@@ -11,7 +11,7 @@ import { AppModule } from '../src/app.module.js';
 import { RefreshTokenStoreMariaDb } from '../src/modules/auth/stores/refresh-token.store.js';
 
 /**
- * HU07 + HU12 de punta a punta, contra la MariaDB de docker-compose
+ * HU12 + HU27 de punta a punta, contra la MariaDB de docker-compose
  * (npm run db:up && npm run db:install). Cada ejecución crea sus propios
  * usuarios con documentos aleatorios: no depende del estado de la base.
  */
@@ -79,7 +79,7 @@ describe('Autenticación (e2e)', () => {
     await app?.close();
   });
 
-  it('activación: la persona define su contraseña con el enlace y luego entra (HU14-E1 y HU07-E1)', async () => {
+  it('activación: la persona define su contraseña con el enlace y luego entra (HU33-E1 y HU12-E1)', async () => {
     const pendiente = await crearUsuario('ACUDIENTE', 'PENDIENTE_ACTIVACION');
 
     // Sin activar, no entra (mensaje genérico).
@@ -105,7 +105,7 @@ describe('Autenticación (e2e)', () => {
     expect(sesion.body.usuario.rol).toBe('ACUDIENTE');
   });
 
-  it('inicio de sesión, perfil, renovación, reuso detectado y cierre (HU12-E1, HU12-E6, HU14-E4 a HU14-E6)', async () => {
+  it('inicio de sesión, perfil, renovación, reuso detectado y cierre (HU27-E1, HU27-E6, HU33-E4 a HU33-E6)', async () => {
     const docente = await crearUsuario('DOCENTE');
     const { body: sesion } = await iniciarSesion(
       docente.numeroDocumento,
@@ -153,7 +153,15 @@ describe('Autenticación (e2e)', () => {
       .expect(401);
   });
 
-  it('HU07-E3: al quinto fallo bloquea 15 minutos, con el mismo mensaje de HU07-E2', async () => {
+  it('HU33-E6: cerrar sesión responde siempre 204, aunque no traiga una credencial', async () => {
+    await api().post('/api/v1/auth/cerrar-sesion').send({}).expect(204);
+    await api()
+      .post('/api/v1/auth/cerrar-sesion')
+      .send({ refreshToken: 'no-existe' })
+      .expect(204);
+  });
+
+  it('HU12-E3: al quinto fallo bloquea 15 minutos, con el mismo mensaje de HU12-E2', async () => {
     const acudiente = await crearUsuario('ACUDIENTE');
     const mensajes = new Set<string>();
     for (let i = 0; i < 5; i++) {
@@ -179,7 +187,7 @@ describe('Autenticación (e2e)', () => {
     expect(Number(credencial.segundos)).toBeLessThanOrEqual(15 * 60);
   });
 
-  it('HU07-E6 a HU07-E8: recuperación por documento; el enlace es de un solo uso y cierra las sesiones', async () => {
+  it('HU12-E6 a HU12-E8: recuperación por documento; el enlace es de un solo uso y cierra las sesiones', async () => {
     const acudiente = await crearUsuario('ACUDIENTE');
     const { body: sesion } = await iniciarSesion(
       acudiente.numeroDocumento,
@@ -216,7 +224,7 @@ describe('Autenticación (e2e)', () => {
     await iniciarSesion(acudiente.numeroDocumento, nueva).expect(200);
   });
 
-  it('HU13.4-E1 con HU12-E2 y HU12-E3: solo el personal administrativo desactiva, y eso cierra las sesiones', async () => {
+  it('HU31-E1 con HU27-E2 y HU27-E3: solo el personal administrativo desactiva, y eso cierra las sesiones', async () => {
     const admin = await crearUsuario('ADMINISTRATIVO');
     const docente = await crearUsuario('DOCENTE');
     const acudiente = await crearUsuario('ACUDIENTE');
@@ -277,6 +285,25 @@ describe('Autenticación (e2e)', () => {
       ),
     );
     expect(resultados.filter(Boolean)).toHaveLength(1);
+  });
+
+  it('HU33 / RNF-07: ocho renovaciones simultáneas por HTTP consumen la credencial una sola vez', async () => {
+    const usuario = await crearUsuario('ACUDIENTE');
+    const { body: sesion } = await iniciarSesion(
+      usuario.numeroDocumento,
+    ).expect(200);
+
+    const respuestas = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        api()
+          .post('/api/v1/auth/renovar')
+          .send({ refreshToken: sesion.refreshToken }),
+      ),
+    );
+    const estados = respuestas.map((r) => r.status);
+    expect(estados.filter((e) => e === 200)).toHaveLength(1);
+    // Las otras siete son reuso de una credencial ya gastada (HU33-E5).
+    expect(estados.filter((e) => e === 401)).toHaveLength(7);
   });
 
   it('las bitácoras no admiten UPDATE (RNF-04)', async () => {
