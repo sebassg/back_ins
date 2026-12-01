@@ -11,7 +11,7 @@ post {
 }
 
 script:pre-request {
-  // Documentos nuevos en cada ejecución: HU01-E2 rechaza los duplicados.
+  // Documentos nuevos en cada ejecución: HU01-E3 rechaza los duplicados.
   const nuevo = () => String(Math.floor(1e9 + Math.random() * 9e9));
   const doc = nuevo();
   bru.setVar("docEstudiante", doc);
@@ -64,17 +64,18 @@ tests {
 docs {
   HU01-E1. Un solo guardado: la ficha del menor, el vínculo con su acudiente
   titular, la cuenta de ese acudiente y la constancia de tratamiento de
-  datos (Ley 1581 de 2012). Todo en una transacción.
+  datos (Ley 1581 de 2012, HU01-E7). Todo en una transacción.
 
   El acudiente queda en PENDIENTE_ACTIVACION y recibe el enlace para definir
   su propia contraseña: nadie se la asigna. Léalo en
   "04 Activación / Leer enlace de activación (Mailpit)" con
-  `correoAcudiente`, actívelo y ya puede iniciar sesión (HU07-E1).
+  `correoAcudiente`, actívelo y ya puede iniciar sesión (HU12-E1).
 
   Si el documento del acudiente ya existe con los mismos datos (otro hijo ya
   registrado), responde `cuentaAcudiente: "REUTILIZADA"` y no envía correo.
 
-  HU01-E2: un duplicado responde 409 con el campo en conflicto —
+  HU01-E3: un duplicado responde 409 con el campo en conflicto —
   `numeroDocumento`, `acudiente.numeroDocumento` o `acudiente.correo`—; los
-  campos faltantes, 400. `versionAviso` no se envía: la estampa el servidor.
+  campos faltantes, 400 (HU01-E2). `versionAviso` no se envía: la estampa
+  el servidor.
 }

@@ -52,7 +52,7 @@ const igual = (a: string, b: string) =>
   a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
 
 /**
- * Reglas de HU01: registro, consulta y actualización de estudiantes y de su
+ * Reglas de EP01: registro, consulta y actualización de estudiantes y de su
  * acudiente titular. El controlador solo traduce HTTP; los repositorios solo
  * escriben. Lo que decide si un registro entra está aquí.
  */
@@ -186,7 +186,7 @@ export class EstudiantesService {
     return { ficha, cuentaAcudiente };
   }
 
-  /** HU01-E3: la ficha del estudiante. */
+  /** HU02-E2: la ficha del estudiante. */
   async ficha(uuid: string): Promise<FichaEstudiante> {
     const ficha = await this.estudiantes.ficha(uuid);
     if (!ficha) {
@@ -195,14 +195,14 @@ export class EstudiantesService {
     return ficha;
   }
 
-  /** HU01-E3: búsqueda por nombre o documento. */
+  /** HU02-E1: búsqueda por nombre o documento. */
   buscar(
     filtros: BuscarEstudiantesDto,
   ): Promise<{ total: number; estudiantes: ResumenEstudiante[] }> {
     return this.estudiantes.buscar(filtros);
   }
 
-  /** HU01-E3: cambia la ficha y deja registrado quién y cuándo. */
+  /** HU03-E1: cambia la ficha y deja registrado quién y cuándo. */
   async actualizar(
     uuid: string,
     dto: ActualizarEstudianteDto,
@@ -236,8 +236,8 @@ export class EstudiantesService {
   }
 
   /**
-   * HU01-E3: datos de contacto del acudiente y estado de su vínculo con este
-   * estudiante. Desactivar la CUENTA es otra cosa y vive en HU12
+   * HU03-E2: datos de contacto del acudiente y estado de su vínculo con este
+   * estudiante. Desactivar la CUENTA es otra cosa y vive en HU27
    * (`PATCH usuarios/:uuid/desactivar`).
    */
   async actualizarAcudiente(
@@ -260,8 +260,9 @@ export class EstudiantesService {
     if (dto.correo !== undefined) {
       const dueno = await this.usuarios.duenoDelCorreo(dto.correo);
       if (dueno && dueno !== acudienteUuid) {
+        // EP01, «Contrato de los conflictos»: el nombre exacto del dato.
         throw conflicto(
-          'correo',
+          'acudiente.correo',
           'Ya existe una cuenta con ese correo electrónico',
         );
       }
@@ -310,7 +311,7 @@ export class EstudiantesService {
   }
 
   /**
-   * HU01-E2: el documento ya existe. Se reutiliza la cuenta solo si es de un
+   * HU01-E5: el documento ya existe. Se reutiliza la cuenta solo si es de un
    * acudiente y los datos personales coinciden; si no, es el conflicto que el
    * escenario describe («un documento que ya existe con datos diferentes»).
    */

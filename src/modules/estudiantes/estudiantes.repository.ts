@@ -20,7 +20,7 @@ import type {
 
 /**
  * Una llave única de la base de datos rechazó la escritura. Lleva el campo
- * para que HU01-E2 pueda señalarlo en el formulario; que eso sea un 409 lo
+ * para que HU01-E3 pueda señalarlo en el formulario; que eso sea un 409 lo
  * decide el servicio, no el repositorio.
  */
 export class ConflictoDeRegistro extends Error {
@@ -94,7 +94,7 @@ export interface DatosDelRegistro {
   actorId: string;
 }
 
-/** Lo que el vínculo necesita saber para poder actualizarse (HU01-E3). */
+/** Lo que el vínculo necesita saber para poder actualizarse (HU03-E2). */
 export interface VinculoLocalizado {
   estudianteId: string;
   usuarioId: string;
@@ -215,7 +215,7 @@ export class EstudiantesRepository {
     }
   }
 
-  /** La ficha completa de HU01-E3. `null` si no existe el estudiante. */
+  /** La ficha completa de HU02-E2. `null` si no existe el estudiante. */
   async ficha(uuid: string): Promise<FichaEstudiante | null> {
     const [fila] = await this.db.query(
       `SELECT e.id, e.uuid, e.tipo_documento, e.numero_documento, e.nombres,
@@ -315,7 +315,7 @@ export class EstudiantesRepository {
       : null;
   }
 
-  /** HU01-E3: «busca al estudiante por nombre o documento». */
+  /** HU02-E1: «busca al estudiante por nombre o documento». */
   async buscar(filtros: {
     buscar?: string;
     grupoId?: number;
@@ -369,7 +369,7 @@ export class EstudiantesRepository {
   }
 
   /**
-   * HU01-E3: cambia la ficha y deja constancia de quién y cuándo.
+   * HU03-E1: cambia la ficha y deja constancia de quién y cuándo.
    * `actualizado_en` lo pone la columna con ON UPDATE. `false` si no existe.
    */
   async actualizar(
@@ -404,7 +404,7 @@ export class EstudiantesRepository {
     return filasAfectadas(resultado) > 0;
   }
 
-  /** Marca quién tocó la ficha, cuando el cambio fue en un acudiente (HU01-E3). */
+  /** Marca quién tocó la ficha, cuando el cambio fue en un acudiente (HU03-E2). */
   async marcarActualizada(
     estudianteId: string,
     actorId: string,
@@ -437,7 +437,7 @@ export class EstudiantesRepository {
       : null;
   }
 
-  /** HU01-E3: parentesco y estado del vínculo con ese estudiante. */
+  /** HU03-E2: parentesco y estado del vínculo con ese estudiante. */
   async actualizarVinculo(
     estudianteId: string,
     usuarioId: string,

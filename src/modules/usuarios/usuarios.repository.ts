@@ -153,7 +153,8 @@ export class UsuariosRepository {
   }
 
   /**
-   * HU12-E3: desactiva la cuenta y cierra todas sus sesiones en una sola
+   * HU31-E1: desactiva la cuenta; cerrar sus sesiones es el efecto de HU27-E3.
+   * Las dos cosas, en una sola
    * transacción. `null` si la cuenta no existe o ya estaba inactiva.
    */
   async desactivarYRevocarSesiones(
@@ -183,7 +184,7 @@ export class UsuariosRepository {
     });
   }
 
-  /** La cuenta de un documento, con sus datos personales. Para HU01-E2. */
+  /** La cuenta de un documento, con sus datos personales. Para HU01-E4 y HU01-E5. */
   async buscarPorDocumento(
     numeroDocumento: string,
   ): Promise<CuentaExistente | null> {
@@ -258,7 +259,7 @@ export class UsuariosRepository {
   }
 
   /**
-   * HU01-E3: los datos de contacto del acudiente. Solo toca las columnas que
+   * HU03-E2: los datos de contacto del acudiente. Solo toca las columnas que
    * llegan; `undefined` deja la columna como está.
    */
   async actualizarContacto(

@@ -8,6 +8,14 @@ const formatoHora = new Intl.DateTimeFormat('es-CO', {
 });
 
 /** Los correos de la cuenta: activación y recuperación de contraseña. */
+/**
+ * Minutos que le quedan al enlace. Sale de su vencimiento real y no de un
+ * texto fijo: TOKEN_RECUPERACION_TTL es configurable (HU12-E6).
+ */
+function minutosHasta(expira: Date): number {
+  return Math.max(1, Math.round((expira.getTime() - Date.now()) / 60_000));
+}
+
 @Injectable()
 export class CorreosService {
   constructor(private readonly mailer: Mailer) {}
@@ -45,8 +53,8 @@ export class CorreosService {
         <p>Recibimos una solicitud para restablecer su contraseña.</p>
         <p><a href="${url}">Definir una contraseña nueva</a></p>
         <p>
-          El enlace vence en 30 minutos (${formatoHora.format(expira)}) y solo
-          se puede usar una vez.
+          El enlace vence en ${minutosHasta(expira)} minutos
+          (${formatoHora.format(expira)}) y solo se puede usar una vez.
         </p>
         <p>
           Si usted no lo solicitó, ignore este correo: su contraseña no cambia.

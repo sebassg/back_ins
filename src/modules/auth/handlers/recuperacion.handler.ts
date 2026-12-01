@@ -11,7 +11,7 @@ import { CredencialesRepository } from '../credenciales.repository.js';
 import { CorreosService } from '../correos.service.js';
 
 /**
- * HU07-E3: lo que `PasswordResetService` le pide a la aplicación. Solo las
+ * HU12-E6 a HU12-E8: lo que `PasswordResetService` le pide a la aplicación. Solo las
  * cuentas ACTIVAS recuperan contraseña: una pendiente se activa con su
  * enlace de activación y una inactiva no vuelve a entrar.
  */

@@ -6,20 +6,22 @@ import { PARENTESCOS } from '../estudiante.types.js';
  * HU01-E2 pide impedir el guardado y «resaltar los campos faltantes»: cada
  * mensaje nombra el campo, porque es lo que la aplicación muestra junto a él.
  */
+// El `error` del tipo cubre el campo que no llega: sin él, zod responde en
+// inglés («Invalid input: expected string, received undefined»).
 const numeroDocumento = z
-  .string()
+  .string({ error: 'Ingrese el número de documento' })
   .trim()
   .min(3, 'Ingrese el número de documento')
   .max(20, 'El número de documento no puede superar 20 caracteres');
 
 const nombres = z
-  .string()
+  .string({ error: 'Ingrese los nombres' })
   .trim()
   .min(2, 'Ingrese los nombres')
   .max(100, 'Los nombres no pueden superar 100 caracteres');
 
 const apellidos = z
-  .string()
+  .string({ error: 'Ingrese los apellidos' })
   .trim()
   .min(2, 'Ingrese los apellidos')
   .max(100, 'Los apellidos no pueden superar 100 caracteres');
@@ -27,8 +29,8 @@ const apellidos = z
 // El correo se guarda en collation binaria, así que la aplicación lo normaliza
 // a minúsculas: de lo contrario la misma dirección entraría dos veces.
 const correo = z
-  .email('Ingrese un correo electrónico válido')
-  .max(150)
+  .email({ error: 'Ingrese un correo electrónico válido' })
+  .max(150, 'Ingrese un correo electrónico válido')
   .transform((valor) => valor.trim().toLowerCase());
 
 const telefono = z
@@ -37,7 +39,9 @@ const telefono = z
   .max(20, 'El teléfono no puede superar 20 caracteres')
   .optional();
 
-const tipoDocumento = z.enum(TIPOS_DOCUMENTO);
+const tipoDocumento = z.enum(TIPOS_DOCUMENTO, {
+  error: 'Seleccione un tipo de documento válido',
+});
 
 /** `YYYY-MM-DD`: la columna es DATE, sin hora ni zona. */
 const fechaNacimiento = z
@@ -46,17 +50,9 @@ const fechaNacimiento = z
   .optional();
 
 const identificadorGrupo = z.coerce
-  .number()
+  .number({ error: 'Seleccione el grupo del estudiante' })
   .int()
   .positive('Seleccione el grupo del estudiante');
-
-export const uuidEstudiante = z.uuid({
-  message: 'Identificador de estudiante inválido',
-});
-
-export const uuidAcudiente = z.uuid({
-  message: 'Identificador de acudiente inválido',
-});
 
 /**
  * HU01-E1: un solo guardado con el menor, su acudiente titular y la
@@ -73,15 +69,20 @@ export const registrarEstudianteSchema = z.object({
   apellidos,
   fechaNacimiento,
   grupoId: identificadorGrupo,
-  acudiente: z.object({
-    tipoDocumento: tipoDocumento.default('CC'),
-    numeroDocumento,
-    nombres,
-    apellidos,
-    correo,
-    telefono,
-    parentesco: z.enum(PARENTESCOS),
-  }),
+  acudiente: z.object(
+    {
+      tipoDocumento: tipoDocumento.default('CC'),
+      numeroDocumento,
+      nombres,
+      apellidos,
+      correo,
+      telefono,
+      parentesco: z.enum(PARENTESCOS, {
+        error: 'Seleccione el parentesco del acudiente',
+      }),
+    },
+    { error: 'Ingrese los datos del acudiente titular' },
+  ),
   // Debe venir en true: es el consentimiento informado del menor y sin él no
   // hay registro (Ley 1581 de 2012).
   autorizacionTratamientoDatos: z.literal(true, {
@@ -90,14 +91,16 @@ export const registrarEstudianteSchema = z.object({
 });
 export type RegistrarEstudianteDto = z.infer<typeof registrarEstudianteSchema>;
 
-/** HU01-E3: la ficha del estudiante. Solo cambia lo que llega. */
+/** HU03-E1: la ficha del estudiante. Solo cambia lo que llega. */
 export const actualizarEstudianteSchema = z
   .object({
     nombres: nombres.optional(),
     apellidos: apellidos.optional(),
     fechaNacimiento,
     grupoId: identificadorGrupo.optional(),
-    estado: z.enum(['ACTIVO', 'RETIRADO']).optional(),
+    estado: z
+      .enum(['ACTIVO', 'RETIRADO'], { error: 'Seleccione un estado válido' })
+      .optional(),
   })
   .refine((datos) => Object.keys(datos).length > 0, {
     message: 'Indique al menos un dato que cambiar',
@@ -106,21 +109,25 @@ export type ActualizarEstudianteDto = z.infer<
   typeof actualizarEstudianteSchema
 >;
 
-/** HU01-E3: datos de contacto del acudiente y estado de su vínculo. */
+/** HU03-E2: datos de contacto del acudiente y estado de su vínculo. */
 export const actualizarAcudienteSchema = z
   .object({
     correo: correo.optional(),
     // `null` borra el teléfono registrado; omitirlo lo deja como está.
     telefono: telefono.or(z.null()),
-    parentesco: z.enum(PARENTESCOS).optional(),
-    estado: z.enum(['ACTIVO', 'INACTIVO']).optional(),
+    parentesco: z
+      .enum(PARENTESCOS, { error: 'Seleccione el parentesco del acudiente' })
+      .optional(),
+    estado: z
+      .enum(['ACTIVO', 'INACTIVO'], { error: 'Seleccione un estado válido' })
+      .optional(),
   })
   .refine((datos) => Object.keys(datos).length > 0, {
     message: 'Indique al menos un dato que cambiar',
   });
 export type ActualizarAcudienteDto = z.infer<typeof actualizarAcudienteSchema>;
 
-/** HU01-E3: «busca al estudiante por nombre o documento». */
+/** HU02-E1: «busca al estudiante por nombre o documento». */
 export const buscarEstudiantesSchema = z.object({
   buscar: z.string().trim().max(100).optional(),
   grupoId: identificadorGrupo.optional(),

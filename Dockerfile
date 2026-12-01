@@ -36,6 +36,7 @@ COPY --from=dependencias-prod /app/node_modules ./node_modules
 COPY --from=compilacion /app/dist ./dist
 COPY package.json ./
 COPY db ./db
+COPY --chmod=755 docker-entrypoint.sh ./
 
 USER node
 EXPOSE 3000
@@ -44,4 +45,7 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
   CMD wget -qO- "http://127.0.0.1:${PORT:-3000}/api/v1/salud" >/dev/null || exit 1
 
+# El punto de entrada aplica el esquema con db/install.sh (APLICAR_MIGRACIONES)
+# y luego hace exec del CMD, así Node queda como PID 1 y recibe el SIGTERM.
+ENTRYPOINT ["./docker-entrypoint.sh"]
 CMD ["node", "dist/main.js"]

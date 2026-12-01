@@ -53,7 +53,7 @@ const SIN_SESIONES_COOKIE = {
             infer: true,
           }),
         },
-        // HU07-E3: enlace de 30 minutos y de un solo uso.
+        // HU12-E6: enlace de 30 minutos y de un solo uso; HU12-E8 lo rechaza vencido.
         passwordReset: {
           url: config.get('URL_RESTABLECER_CONTRASENA', { infer: true }),
           ttl: config.get('TOKEN_RECUPERACION_TTL', { infer: true }),

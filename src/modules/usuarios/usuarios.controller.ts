@@ -20,14 +20,14 @@ const uuidUsuario = z.uuid({ message: 'Identificador de usuario inválido' });
 export class UsuariosController {
   constructor(private readonly usuarios: UsuariosService) {}
 
-  /** HU12-E1: quién soy y con qué rol, para armar el menú. */
+  /** HU27-E6: quién soy y con qué rol, para armar el menú (HU27-E1). */
   @Can(RolPolicy, 'autenticado')
   @Get('yo')
   yo(@CurrentUser() usuario: UsuarioAutenticado): Promise<PerfilUsuario> {
     return this.usuarios.perfil(usuario.uuid);
   }
 
-  /** HU12-E3: desactivar un funcionario cierra todas sus sesiones. */
+  /** HU31-E1: desactivar un funcionario; cerrar sus sesiones es el efecto de HU27-E3. */
   @Can(RolPolicy, 'administrativo')
   @Patch(':uuid/desactivar')
   @HttpCode(HttpStatus.NO_CONTENT)

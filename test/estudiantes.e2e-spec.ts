@@ -10,7 +10,7 @@ import type { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
 
 /**
- * HU01 de punta a punta, contra la MariaDB de docker-compose
+ * EP01 de punta a punta, contra la MariaDB de docker-compose
  * (npm run db:up && npm run db:install). Cada ejecución crea su propio grupo
  * y sus propios documentos: no depende del estado de la base.
  */
@@ -130,7 +130,7 @@ describe('Estudiantes (e2e)', () => {
       revocadoEn: null,
     });
 
-    // El acudiente recibe el enlace, define su contraseña y entra (HU07-E1).
+    // El acudiente recibe el enlace, define su contraseña y entra (HU33-E1 y HU12-E1).
     const token = await tokenDelCorreo(cuerpo.acudiente.correo);
     await api()
       .post('/api/v1/auth/activar')
@@ -181,7 +181,7 @@ describe('Estudiantes (e2e)', () => {
     expect(correos.filter({ to: primero.acudiente.correo })).toHaveLength(1);
   });
 
-  describe('HU01-E2: validaciones', () => {
+  describe('HU01-E2 y HU01-E3: validaciones', () => {
     it('rechaza el documento de un estudiante ya registrado y señala el campo', async () => {
       const cuerpo = registro();
       await registrar(cuerpo).expect(201);
@@ -244,7 +244,7 @@ describe('Estudiantes (e2e)', () => {
     });
   });
 
-  describe('HU01-E3: consulta y actualización', () => {
+  describe('HU02 y HU03: consulta y actualización', () => {
     it('busca por documento y por nombre, y muestra la ficha', async () => {
       const cuerpo = registro();
       await registrar(cuerpo).expect(201);
@@ -308,15 +308,24 @@ describe('Estudiantes (e2e)', () => {
       expect(JSON.stringify(auditado.detalle)).toContain('grupoId');
     });
 
-    it('un estudiante que no existe es 404', async () => {
-      await api()
+    it('HU02-E3: un estudiante que no existe es 404', async () => {
+      const { body } = await api()
         .get(`/api/v1/estudiantes/${randomUUID()}`)
         .set('Authorization', `Bearer ${tokenAdmin}`)
         .expect(404);
+      expect(body.message).toBe('Estudiante no encontrado');
+    });
+
+    it('HU02-E3: un identificador mal formado responde igual que uno inexistente', async () => {
+      const { body } = await api()
+        .get('/api/v1/estudiantes/no-es-un-uuid')
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .expect(404);
+      expect(body.message).toBe('Estudiante no encontrado');
     });
   });
 
-  describe('HU12-E2: solo el personal administrativo', () => {
+  describe('HU27-E2: solo el personal administrativo', () => {
     it('un acudiente no puede registrar estudiantes', async () => {
       const acudiente = await crearUsuario('ACUDIENTE');
 
@@ -328,6 +337,20 @@ describe('Estudiantes (e2e)', () => {
       await api()
         .get('/api/v1/estudiantes')
         .set('Authorization', `Bearer ${acudiente.accessToken}`)
+        .expect(403);
+    });
+
+    it('HU02-E4: una docente no puede consultar estudiantes y recibe el mensaje', async () => {
+      const docente = await crearUsuario('DOCENTE');
+
+      const { body } = await api()
+        .get('/api/v1/estudiantes')
+        .set('Authorization', `Bearer ${docente.accessToken}`)
+        .expect(403);
+      expect(body.message).toBe('No tiene permisos para esta función');
+      await api()
+        .get(`/api/v1/estudiantes/${randomUUID()}`)
+        .set('Authorization', `Bearer ${docente.accessToken}`)
         .expect(403);
     });
 

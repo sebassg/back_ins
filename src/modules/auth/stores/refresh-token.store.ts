@@ -16,7 +16,7 @@ import { fecha, filasAfectadas, json } from '../../../common/sql.js';
  * `RefreshTokenStore` de `@nestjs/authentication` sobre MariaDB.
  *
  * - La *familia* de tokens es la fila de `sesion`: se crea con el primer
- *   token de un inicio de sesión y es lo que se revoca (HU12-E3).
+ *   token de un inicio de sesión y es lo que se revoca (HU27-E3).
  * - `userId` es `usuario.uuid` (el `sub` del JWT), nunca el id secuencial.
  * - `claims` pertenecen a la familia (`sesion.claims`): `TokenService` guarda
  *   cada sucesor con los claims vigentes de la familia, y el último gana.
