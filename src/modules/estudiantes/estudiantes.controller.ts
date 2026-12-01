@@ -21,8 +21,6 @@ import {
   buscarEstudiantesSchema,
   type RegistrarEstudianteDto,
   registrarEstudianteSchema,
-  uuidAcudiente,
-  uuidEstudiante,
 } from './dto/estudiante.dto.js';
 import type {
   EstudianteRegistrado,
@@ -30,10 +28,22 @@ import type {
   ResumenEstudiante,
 } from './estudiante.types.js';
 import { EstudiantesService } from './estudiantes.service.js';
+import { UuidONoEncontradoPipe } from '../../common/uuid-o-no-encontrado.pipe.js';
 
 /**
- * HU01: gestión de estudiantes y de su acudiente titular. Todo el módulo es
- * del personal administrativo (HU12-E2): los guards son globales y niegan por
+ * HU02-E3: un identificador mal formado responde lo mismo que uno inexistente.
+ * Los mensajes son los del servicio para el caso «no existe».
+ */
+const estudianteNoEncontrado = new UuidONoEncontradoPipe(
+  'Estudiante no encontrado',
+);
+const acudienteNoVinculado = new UuidONoEncontradoPipe(
+  'Ese acudiente no está vinculado con el estudiante',
+);
+
+/**
+ * EP01: gestión de estudiantes y de su acudiente titular. Todo el módulo es
+ * del personal administrativo (HU27-E2): los guards son globales y niegan por
  * omisión, así que cada ruta declara su política.
  */
 @Can(RolPolicy, 'administrativo')
@@ -41,7 +51,7 @@ import { EstudiantesService } from './estudiantes.service.js';
 export class EstudiantesController {
   constructor(private readonly estudiantes: EstudiantesService) {}
 
-  /** HU01.1-E1: registra al menor y su acudiente titular; la autorización de datos es HU01.1-E7. */
+  /** HU01-E1: registra al menor y su acudiente titular; la autorización de datos es HU01-E7. */
   @Post()
   registrar(
     @Body({ schema: registrarEstudianteSchema }) dto: RegistrarEstudianteDto,
@@ -51,7 +61,7 @@ export class EstudiantesController {
     return this.estudiantes.registrar(dto, actor, ip);
   }
 
-  /** HU01.2-E1: busca por nombre o documento. */
+  /** HU02-E1: busca por nombre o documento. */
   @Get()
   buscar(
     @Query({ schema: buscarEstudiantesSchema }) filtros: BuscarEstudiantesDto,
@@ -59,18 +69,18 @@ export class EstudiantesController {
     return this.estudiantes.buscar(filtros);
   }
 
-  /** HU01.2-E2: la ficha del estudiante. */
+  /** HU02-E2: la ficha del estudiante. */
   @Get(':uuid')
   ficha(
-    @Param('uuid', { schema: uuidEstudiante }) uuid: string,
+    @Param('uuid', estudianteNoEncontrado) uuid: string,
   ): Promise<FichaEstudiante> {
     return this.estudiantes.ficha(uuid);
   }
 
-  /** HU01.3-E1: cambia la ficha; queda la fecha y el usuario del cambio. */
+  /** HU03-E1: cambia la ficha; queda la fecha y el usuario del cambio. */
   @Patch(':uuid')
   actualizar(
-    @Param('uuid', { schema: uuidEstudiante }) uuid: string,
+    @Param('uuid', estudianteNoEncontrado) uuid: string,
     @Body({ schema: actualizarEstudianteSchema }) dto: ActualizarEstudianteDto,
     @CurrentUser() actor: UsuarioAutenticado,
     @Ip() ip: string,
@@ -78,11 +88,11 @@ export class EstudiantesController {
     return this.estudiantes.actualizar(uuid, dto, actor, ip);
   }
 
-  /** HU01.3-E2: datos de contacto del acudiente y estado de su vínculo. */
+  /** HU03-E2: datos de contacto del acudiente y estado de su vínculo. */
   @Patch(':uuid/acudientes/:uuidAcudiente')
   actualizarAcudiente(
-    @Param('uuid', { schema: uuidEstudiante }) uuid: string,
-    @Param('uuidAcudiente', { schema: uuidAcudiente }) acudiente: string,
+    @Param('uuid', estudianteNoEncontrado) uuid: string,
+    @Param('uuidAcudiente', acudienteNoVinculado) acudiente: string,
     @Body({ schema: actualizarAcudienteSchema }) dto: ActualizarAcudienteDto,
     @CurrentUser() actor: UsuarioAutenticado,
     @Ip() ip: string,
