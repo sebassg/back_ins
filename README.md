@@ -13,6 +13,7 @@ autorizaciones a terceros, restricciones de custodia y bitácora.
 |---|---|---|
 | v1 | HU12 (inicio de sesión del acudiente) · HU27 (inicio de sesión del personal por rol) · HU33 (activación de la cuenta y ciclo de la sesión) | Endpoints implementados, con pruebas unitarias y e2e —la desactivación de cuentas (`usuarios.service`) solo está cubierta por las de extremo a extremo— |
 | v2 | EP01 (registro de estudiantes y provisión de la cuenta del acudiente titular) | Endpoints implementados, con pruebas unitarias y e2e |
+| v3 | HU28 (crear la cuenta de un docente o administrativo) · HU29 parcial (listado con búsqueda y ficha, sin filtros por rol o estado) | Endpoints implementados, con pruebas unitarias y e2e |
 
 El diseño de la base de datos, el modelo de sesión y el de roles están en
 **[`db/README.md`](db/README.md)**; el diagrama ER, en
@@ -54,7 +55,7 @@ resto exige `Authorization: Bearer <accessToken>`.
 | Método y ruta | Historia | Qué hace |
 |---|---|---|
 | `GET salud` | — | Estado del servicio y de la conexión a la base de datos |
-| `POST auth/iniciar-sesion` | HU12-E1, HU27-E1 | Documento y contraseña → `accessToken` (15 min), `refreshToken` (30 d) y el rol |
+| `POST auth/iniciar-sesion` | HU12-E1, HU27-E1, HU28-E2 | Documento o usuario institucional, y contraseña → `accessToken` (15 min), `refreshToken` (30 d) y el rol |
 | `POST auth/renovar` | HU33-E4, HU33-E5 | Rota el refresh token; reusar uno ya usado cierra la sesión entera |
 | `POST auth/cerrar-sesion` | HU33-E6 | Cierra la sesión del dispositivo |
 | `POST auth/recuperar-contrasena` | HU12-E6 | Envía el enlace (30 min, un uso) al correo registrado; misma respuesta exista o no el documento |
@@ -62,6 +63,9 @@ resto exige `Authorization: Bearer <accessToken>`.
 | `POST auth/reenviar-activacion` | HU33-E2 | Reenvía el enlace de activación (72 h) a una cuenta pendiente |
 | `POST auth/activar` | HU33-E1 | Token del enlace + la contraseña que la persona elige |
 | `GET usuarios/yo` | HU27-E6, HU27-E1 | Perfil y rol, para armar el menú |
+| `POST usuarios` | HU28-E1, HU28-E2, HU28-E3 | Solo `ADMINISTRATIVO`. Crea la cuenta de un docente o administrativo sin contraseña y le envía el enlace de activación; 409 con `campo` si el documento, el correo o el usuario institucional ya están en uso |
+| `GET usuarios?buscar=` | HU29-E1 | Solo `ADMINISTRATIVO`. Las cuentas del personal, paginadas; nunca datos de credencial |
+| `GET usuarios/:uuid` | HU29-E2 | Solo `ADMINISTRATIVO`. Ficha de una cuenta del personal: quién la creó, cuándo y si ya está activada |
 | `PATCH usuarios/:uuid/desactivar` | HU31-E1, HU27-E2, HU27-E3 | Solo `ADMINISTRATIVO`; cierra todas las sesiones del usuario |
 | `POST estudiantes` | HU01-E1, HU01-E7 | Registra al menor, lo vincula con su acudiente titular, abre la cuenta de ese acudiente y le envía el enlace de activación |
 | `GET estudiantes?buscar=` | HU02-E1 | Busca por nombre o documento, paginado |

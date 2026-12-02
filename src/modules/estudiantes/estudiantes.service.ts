@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   HttpStatus,
   Injectable,
   Logger,
@@ -8,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EmailVerificationService } from '@nestjs/authentication';
+import { conflicto } from '../../common/conflicto.js';
 import type { Env } from '../../config/env.validation.js';
 import { AuditoriaService } from '../auditoria/auditoria.service.js';
 import type {
@@ -33,19 +33,6 @@ import {
   ConflictoDeRegistro,
   EstudiantesRepository,
 } from './estudiantes.repository.js';
-
-/**
- * HU01-E2 pide «resaltar los campos en conflicto», así que el 409 nombra el
- * campo: la aplicación lo necesita para marcarlo en el formulario. Los campos
- * faltantes ya los reporta el pipe de zod con un 400 por campo.
- */
-function conflicto(campo: string, message: string): ConflictException {
-  return new ConflictException({
-    statusCode: HttpStatus.CONFLICT,
-    message,
-    campo,
-  });
-}
 
 /** Compara datos personales sin que un espacio o una mayúscula sean «diferentes». */
 const igual = (a: string, b: string) =>

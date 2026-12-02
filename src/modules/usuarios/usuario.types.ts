@@ -47,8 +47,30 @@ export interface PerfilUsuario {
   nombres: string;
   apellidos: string;
   correo: string | null;
+  /** HU28: identificador de ingreso del personal; `null` para los acudientes. */
+  usuarioInstitucional: string | null;
   rol: Rol;
   estado: EstadoUsuario;
+}
+
+/** HU29-E1: una cuenta del personal en el listado. Nunca lleva datos de credencial. */
+export interface CuentaDePersonal {
+  uuid: string;
+  tipoDocumento: string;
+  numeroDocumento: string;
+  nombres: string;
+  apellidos: string;
+  usuarioInstitucional: string | null;
+  rol: Rol;
+  estado: EstadoUsuario;
+}
+
+/** HU29-E2: la ficha de una cuenta, con quién la creó y si ya la activó. */
+export interface FichaDeCuenta extends PerfilUsuario {
+  telefono: string | null;
+  creadoPor: string | null;
+  creadoEn: string;
+  activada: boolean;
 }
 
 declare module '@nestjs/authentication' {

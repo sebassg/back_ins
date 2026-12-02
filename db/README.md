@@ -136,7 +136,9 @@ expresa en código, con las políticas de `@nestjs/authorization`, no en datos.
 
 HU12-E1 parte de una cuenta **creada por la institución**: no hay auto-registro.
 Crearla es HU01-E1 para el acudiente —su cuenta nace con el registro de su
-estudiante— y HU28-E1 para un funcionario; activarla es HU33-E1. El flujo es de
+estudiante— y HU28-E1 para un funcionario (`POST /usuarios`, que además le da un
+**usuario institucional** para entrar: columna de la migración 003); activarla
+es HU33-E1. El flujo es de
 provisión más activación, y es el mismo para los dos:
 
 ```

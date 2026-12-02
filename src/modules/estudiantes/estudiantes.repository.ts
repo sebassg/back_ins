@@ -2,6 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import {
+  ConflictoDeRegistro,
+  comoConflicto,
+  type MapaDeConflictos,
+} from '../../common/conflicto.js';
 import { fecha, filasAfectadas, idInsertado } from '../../common/sql.js';
 import {
   type NuevoAcudiente,
@@ -18,23 +23,10 @@ import type {
   ResumenEstudiante,
 } from './estudiante.types.js';
 
-/**
- * Una llave única de la base de datos rechazó la escritura. Lleva el campo
- * para que HU01-E3 pueda señalarlo en el formulario; que eso sea un 409 lo
- * decide el servicio, no el repositorio.
- */
-export class ConflictoDeRegistro extends Error {
-  constructor(
-    readonly campo: string,
-    mensaje: string,
-  ) {
-    super(mensaje);
-    this.name = 'ConflictoDeRegistro';
-  }
-}
+export { ConflictoDeRegistro };
 
 /** Qué significa cada llave única cuando MariaDB la rechaza (errno 1062). */
-const CONFLICTOS: Record<string, { campo: string; mensaje: string }> = {
+const CONFLICTOS: MapaDeConflictos = {
   uq_estudiante_documento: {
     campo: 'numeroDocumento',
     mensaje: 'Ya existe un estudiante registrado con ese número de documento',
@@ -52,25 +44,6 @@ const CONFLICTOS: Record<string, { campo: string; mensaje: string }> = {
     mensaje: 'El estudiante ya tiene un acudiente titular',
   },
 };
-
-/**
- * Traduce el error de llave duplicada. Cubre la carrera entre dos registros
- * simultáneos del mismo documento: las validaciones del servicio son para dar
- * un mensaje útil, la garantía es el índice único.
- */
-function comoConflicto(error: unknown): ConflictoDeRegistro | null {
-  const { errno, message } =
-    (error as { errno?: number; message?: string }) ?? {};
-  if (errno !== 1062) {
-    return null;
-  }
-  for (const [llave, { campo, mensaje }] of Object.entries(CONFLICTOS)) {
-    if (message?.includes(llave)) {
-      return new ConflictoDeRegistro(campo, mensaje);
-    }
-  }
-  return new ConflictoDeRegistro('', 'El registro duplica datos existentes');
-}
 
 export interface NuevoEstudiante {
   tipoDocumento: TipoDocumento;
@@ -210,7 +183,7 @@ export class EstudiantesRepository {
         };
       });
     } catch (error) {
-      const conflicto = comoConflicto(error);
+      const conflicto = comoConflicto(error, CONFLICTOS);
       throw conflicto ?? error;
     }
   }

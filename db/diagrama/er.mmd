@@ -24,6 +24,7 @@ erDiagram
         varchar nombres
         varchar apellidos
         varchar correo UK "destino del enlace de activacion (HU33-E1) y de recuperacion (HU12-E6); sin correo la cuenta no se puede activar"
+        varchar usuario_institucional UK "HU28: ingreso del personal, en minusculas y con al menos una letra; NULL para acudientes"
         varchar telefono "reservado para SMS"
         enum rol "ACUDIENTE, DOCENTE, ADMINISTRATIVO"
         enum estado "PENDIENTE_ACTIVACION, ACTIVO, INACTIVO"

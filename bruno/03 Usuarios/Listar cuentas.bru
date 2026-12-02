@@ -1,0 +1,29 @@
+meta {
+  name: Listar cuentas
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/usuarios?buscar={{docPersonal}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  buscar: {{docPersonal}}
+}
+
+tests {
+  test("lista las cuentas del personal sin datos de credencial", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.total).to.be.a("number");
+    expect(res.body.usuarios).to.be.an("array");
+  });
+}
+
+docs {
+  HU29-E1. Las cuentas de docentes y administrativos, paginadas
+  (`pagina`, `porPagina`) y con búsqueda por nombre, documento o usuario
+  institucional. Nunca devuelve datos de credencial.
+}

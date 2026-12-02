@@ -1,0 +1,25 @@
+meta {
+  name: Ficha de cuenta
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/usuarios/{{uuidCuentaPersonal}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("devuelve la ficha con quién la creó y si está activada", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.activada).to.be.a("boolean");
+    expect(res.body).to.have.property("creadoPor");
+  });
+}
+
+docs {
+  HU29-E2. La ficha de una cuenta del personal: rol, estado, quién la creó y
+  cuándo, y si ya definió su contraseña. Un identificador que no es de una
+  cuenta del personal responde 404 «Usuario no encontrado».
+}

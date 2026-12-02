@@ -111,6 +111,20 @@ saberlo antes de darlas por rotas o por sobrantes.
 | `autorizacion_tratamiento_datos.revocado_en` | Se lee y se expone como `AutorizacionDatos.revocadoEn`, pero nada la escribe: siempre `null`. Revocar es un derecho de la Ley 1581 de 2012 y **ninguna historia tiene el escenario** | sin historia (X-9) |
 | `auditoria` entera | Se escribe desde trece puntos y no hay un solo `SELECT` sobre ella en `src/` | HU22, pendiente |
 
+## v3 — HU28 (crear una cuenta de personal con su rol)
+
+Script: `db/migrations/003_hu28_cuentas_personal.sql`
+
+**Sin tablas nuevas.** Agrega a `usuario` la columna `usuario_institucional`
+(`VARCHAR(20)`, collation binaria, `NULL` para los acudientes) y su llave única
+`uq_usuario_institucional`. Es el identificador con el que el personal entra por
+la misma puerta que el acudiente (HU28-E2): por eso la aplicación lo guarda en
+minúsculas, exige al menos una letra y no deja que coincida con el número de
+documento de otra persona.
+
+El script es idempotente (`ADD COLUMN IF NOT EXISTS`, `ADD UNIQUE KEY IF NOT
+EXISTS`): `install.sh` aplica todas las migraciones en cada arranque.
+
 ## Pendiente en las próximas HU
 
 - **HU04/HU05**: `pase_qr`, `autorizacion_tercero`, `tercero`.
