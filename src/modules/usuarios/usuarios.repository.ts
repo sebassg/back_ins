@@ -2,14 +2,39 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
+import {
+  ConflictoDeRegistro,
+  comoConflicto,
+  type MapaDeConflictos,
+} from '../../common/conflicto.js';
 import { fecha, filasAfectadas, idInsertado } from '../../common/sql.js';
 import type {
+  CuentaDePersonal,
   CuentaParaLogin,
   EstadoUsuario,
+  FichaDeCuenta,
   PerfilUsuario,
   Rol,
   TipoDocumento,
 } from './usuario.types.js';
+
+export { ConflictoDeRegistro };
+
+/** HU28-E3: qué dato choca cuando una llave única de `usuario` rechaza la cuenta. */
+const CONFLICTOS_DE_CUENTA: MapaDeConflictos = {
+  uq_usuario_documento: {
+    campo: 'numeroDocumento',
+    mensaje: 'Ya existe una cuenta con ese número de documento',
+  },
+  uq_usuario_correo: {
+    campo: 'correo',
+    mensaje: 'Ya existe una cuenta con ese correo electrónico',
+  },
+  uq_usuario_institucional: {
+    campo: 'usuarioInstitucional',
+    mensaje: 'Ya existe una cuenta con ese usuario institucional',
+  },
+};
 
 /** Una cuenta y el correo registrado al que se le envían los enlaces. */
 export interface CuentaConCorreo {
@@ -40,6 +65,12 @@ export interface NuevoAcudiente {
   telefono?: string;
 }
 
+/** Lo que HU28-E1 pide para abrir la cuenta de un funcionario. */
+export interface NuevaCuentaDePersonal extends NuevoAcudiente {
+  usuarioInstitucional: string;
+  rol: Extract<Rol, 'DOCENTE' | 'ADMINISTRATIVO'>;
+}
+
 /**
  * Consultas sobre `usuario` (y `credencial` cuando se lee para entrar). Sin
  * reglas de negocio: deciden los servicios.
@@ -48,16 +79,24 @@ export interface NuevoAcudiente {
 export class UsuariosRepository {
   constructor(@InjectDataSource() private readonly db: DataSource) {}
 
+  /**
+   * Una sola puerta de acceso (HU27, HU28-E2): el acudiente entra con su
+   * documento y el personal también puede hacerlo con su usuario institucional.
+   * Si un mismo texto fuera el documento de una persona y el usuario de otra,
+   * gana el documento; HU28 impide crear ese choque, esto solo lo desempata.
+   */
   async buscarParaLogin(
-    numeroDocumento: string,
+    identificador: string,
   ): Promise<CuentaParaLogin | null> {
     const [fila] = await this.db.query(
       `SELECT u.id, u.uuid, u.rol, u.estado, u.nombres, u.apellidos,
               c.hash_contrasena, c.bloqueado_hasta
          FROM usuario u
          JOIN credencial c ON c.usuario_id = u.id
-        WHERE u.numero_documento = ?`,
-      [numeroDocumento],
+        WHERE u.numero_documento = ? OR u.usuario_institucional = LOWER(?)
+        ORDER BY u.numero_documento = ? DESC
+        LIMIT 1`,
+      [identificador, identificador, identificador],
     );
     if (!fila) {
       return null;
@@ -88,7 +127,8 @@ export class UsuariosRepository {
 
   async perfil(uuid: string): Promise<PerfilUsuario | null> {
     const [fila] = await this.db.query(
-      `SELECT uuid, tipo_documento, numero_documento, nombres, apellidos, correo, rol, estado
+      `SELECT uuid, tipo_documento, numero_documento, nombres, apellidos, correo,
+              usuario_institucional, rol, estado
          FROM usuario WHERE uuid = ?`,
       [uuid],
     );
@@ -102,8 +142,127 @@ export class UsuariosRepository {
       nombres: fila.nombres,
       apellidos: fila.apellidos,
       correo: fila.correo ?? null,
+      usuarioInstitucional: fila.usuario_institucional ?? null,
       rol: fila.rol,
       estado: fila.estado,
+    };
+  }
+
+  /**
+   * HU28-E3: si el usuario institucional ya lo tiene otra cuenta, o si es el
+   * número de documento de alguien (los CE, PA y PEP admiten letras), la
+   * puerta única de acceso quedaría ambigua.
+   */
+  async usuarioInstitucionalEnUso(usuario: string): Promise<boolean> {
+    const [fila] = await this.db.query(
+      `SELECT 1 AS si FROM usuario
+        WHERE usuario_institucional = ? OR numero_documento = ?
+        LIMIT 1`,
+      [usuario, usuario],
+    );
+    return Boolean(fila);
+  }
+
+  /**
+   * HU28-E1: abre la cuenta de un funcionario en su propia transacción. Nace
+   * sin contraseña y pendiente de activación, como la del acudiente: la
+   * persona la define con el enlace (RN-S01, RN-S02).
+   *
+   * @throws ConflictoDeRegistro si una llave única la rechaza (HU28-E3).
+   */
+  async crearCuenta(
+    datos: NuevaCuentaDePersonal,
+    creadoPor: string,
+  ): Promise<{ id: string; uuid: string }> {
+    try {
+      return await this.db.transaction((tx) =>
+        this.insertarCuentaEn(
+          tx,
+          datos,
+          datos.rol,
+          creadoPor,
+          datos.usuarioInstitucional,
+        ),
+      );
+    } catch (error) {
+      throw comoConflicto(error, CONFLICTOS_DE_CUENTA) ?? error;
+    }
+  }
+
+  /** HU29-E1: las cuentas del personal, sin acudientes y sin datos de credencial. */
+  async buscarCuentas(
+    buscar: string | undefined,
+    pagina: number,
+    porPagina: number,
+  ): Promise<{ total: number; usuarios: CuentaDePersonal[] }> {
+    const condiciones = [`rol IN ('DOCENTE', 'ADMINISTRATIVO')`];
+    const valores: unknown[] = [];
+    if (buscar) {
+      const patron = `%${buscar.replace(/[\\%_]/g, '\\$&')}%`;
+      condiciones.push(
+        `(CONCAT(nombres, ' ', apellidos) LIKE ? OR numero_documento LIKE ?
+          OR usuario_institucional LIKE ?)`,
+      );
+      valores.push(patron, patron, patron.toLowerCase());
+    }
+    const donde = condiciones.join(' AND ');
+    const [{ total }] = await this.db.query(
+      `SELECT COUNT(*) AS total FROM usuario WHERE ${donde}`,
+      valores,
+    );
+    const filas = await this.db.query(
+      `SELECT uuid, tipo_documento, numero_documento, nombres, apellidos,
+              usuario_institucional, rol, estado
+         FROM usuario WHERE ${donde}
+        ORDER BY nombres, apellidos
+        LIMIT ? OFFSET ?`,
+      [...valores, porPagina, (pagina - 1) * porPagina],
+    );
+    return {
+      total: Number(total),
+      usuarios: filas.map((f: Record<string, unknown>): CuentaDePersonal => ({
+        uuid: f.uuid as string,
+        tipoDocumento: f.tipo_documento as string,
+        numeroDocumento: f.numero_documento as string,
+        nombres: f.nombres as string,
+        apellidos: f.apellidos as string,
+        usuarioInstitucional: (f.usuario_institucional as string) ?? null,
+        rol: f.rol as Rol,
+        estado: f.estado as EstadoUsuario,
+      })),
+    };
+  }
+
+  /** HU29-E2: la ficha de una cuenta del personal, con quién la creó y si ya la activó. */
+  async fichaCuenta(uuid: string): Promise<FichaDeCuenta | null> {
+    const [fila] = await this.db.query(
+      `SELECT u.uuid, u.tipo_documento, u.numero_documento, u.nombres, u.apellidos,
+              u.correo, u.usuario_institucional, u.telefono, u.rol, u.estado,
+              u.creado_en, c.hash_contrasena IS NOT NULL AS activada,
+              CONCAT(autor.nombres, ' ', autor.apellidos) AS creado_por
+         FROM usuario u
+         JOIN credencial c ON c.usuario_id = u.id
+         LEFT JOIN usuario autor ON autor.id = u.creado_por
+        WHERE u.uuid = ? AND u.rol IN ('DOCENTE', 'ADMINISTRATIVO')`,
+      [uuid],
+    );
+    if (!fila) {
+      return null;
+    }
+    return {
+      uuid: fila.uuid,
+      tipoDocumento: fila.tipo_documento,
+      numeroDocumento: fila.numero_documento,
+      nombres: fila.nombres,
+      apellidos: fila.apellidos,
+      correo: fila.correo ?? null,
+      usuarioInstitucional: fila.usuario_institucional ?? null,
+      telefono: fila.telefono ?? null,
+      rol: fila.rol,
+      estado: fila.estado,
+      creadoPor: fila.creado_por ?? null,
+      creadoEn: fecha(fila.creado_en).toISOString(),
+      activada: Boolean(Number(fila.activada)),
     };
   }
 
@@ -232,11 +391,27 @@ export class UsuariosRepository {
     datos: NuevoAcudiente,
     creadoPor: string,
   ): Promise<{ id: string; uuid: string }> {
+    return this.insertarCuentaEn(tx, datos, 'ACUDIENTE', creadoPor, null);
+  }
+
+  /**
+   * Inserta `usuario` y su `credencial` con la contraseña en NULL dentro de la
+   * transacción que se le pasa. La usan el acudiente de HU01 y el personal de
+   * HU28: la diferencia es el rol y el usuario institucional.
+   */
+  private async insertarCuentaEn(
+    tx: EntityManager,
+    datos: NuevoAcudiente,
+    rol: Rol,
+    creadoPor: string,
+    usuarioInstitucional: string | null,
+  ): Promise<{ id: string; uuid: string }> {
     const uuid = randomUUID();
     const insercion = await tx.query(
       `INSERT INTO usuario (uuid, tipo_documento, numero_documento, nombres,
-                            apellidos, correo, telefono, rol, estado, creado_por)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'ACUDIENTE', 'PENDIENTE_ACTIVACION', ?)`,
+                            apellidos, correo, usuario_institucional, telefono,
+                            rol, estado, creado_por)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDIENTE_ACTIVACION', ?)`,
       [
         uuid,
         datos.tipoDocumento,
@@ -244,7 +419,9 @@ export class UsuariosRepository {
         datos.nombres,
         datos.apellidos,
         datos.correo,
+        usuarioInstitucional,
         datos.telefono ?? null,
+        rol,
         creadoPor,
       ],
     );

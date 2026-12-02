@@ -1,0 +1,63 @@
+meta {
+  name: Crear cuenta de personal
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/usuarios
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  // Datos nuevos en cada ejecución: HU28-E3 rechaza documento, correo o usuario repetidos.
+  const doc = String(Math.floor(1e9 + Math.random() * 9e9));
+  bru.setVar("docPersonal", doc);
+  bru.setVar("correoPersonal", `docente-${doc}@iestebanochoa.edu.co`);
+  bru.setVar("usuarioPersonal", `docente${doc.slice(-6)}`);
+}
+
+body:json {
+  {
+    "tipoDocumento": "CC",
+    "numeroDocumento": "{{docPersonal}}",
+    "nombres": "Liliana",
+    "apellidos": "Gaviria Ochoa",
+    "correo": "{{correoPersonal}}",
+    "usuarioInstitucional": "{{usuarioPersonal}}",
+    "telefono": "3104552018",
+    "rol": "DOCENTE"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("uuidCuentaPersonal", res.body.uuid);
+  }
+  // Solo los correos enviados desde ahora cuentan para leer el enlace.
+  bru.setVar("enlaceSolicitadoEn", Date.now());
+  bru.setVar("tokenEnlace", "");
+}
+
+tests {
+  test("crea la cuenta pendiente de activación", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.rol).to.equal("DOCENTE");
+    expect(res.body.estado).to.equal("PENDIENTE_ACTIVACION");
+    expect(res.body.usuarioInstitucional).to.equal(bru.getVar("usuarioPersonal"));
+  });
+}
+
+docs {
+  HU28-E1. Solo el personal administrativo. Crea la cuenta de un docente o de
+  un administrativo sin contraseña y le envía el enlace de activación al
+  correo institucional. Léalo en "04 Activación / Leer enlace de activación
+  (Mailpit)" con `correoPersonal`, actívelo y entre con `usuarioPersonal` o
+  con `docPersonal`.
+
+  HU28-E2: un usuario institucional de solo dígitos responde 400.
+  HU28-E3: un dato repetido responde 409 con `campo` (`numeroDocumento`,
+  `correo` o `usuarioInstitucional`). El rol `ACUDIENTE` no se acepta: esos
+  los crea HU01.
+}

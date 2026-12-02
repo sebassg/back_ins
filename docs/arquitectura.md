@@ -118,7 +118,7 @@ src/
 | Módulo | Historias | Qué contiene |
 |---|---|---|
 | `auth` | HU12, HU27 | Inicio de sesión, renovación, cierre, activación y recuperación. Políticas por rol |
-| `usuarios` | EP01, HU27 | Provisión de cuentas, consulta y desactivación |
+| `usuarios` | EP01, HU27, HU28, HU29 | Provisión de cuentas (acudientes con EP01, personal con HU28), listado y ficha del personal (HU29) y desactivación |
 | `estudiantes` | EP01 | Estudiantes, grupos y su vínculo con acudientes |
 | `pases` | HU04, HU05 | Código QR del titular y autorizaciones temporales a terceros |
 | `entregas` | HU06, HU11 | Validación en portería, registro de la entrega y alertas |

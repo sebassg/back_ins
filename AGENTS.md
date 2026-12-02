@@ -45,7 +45,9 @@ sesión) y las tres historias de EP01 — HU01 registrar estudiante, HU02
 consultarlos, HU03 actualizar la ficha; de EP01 hay API probada pero ninguna
 pantalla. El **siguiente es el Sprint 2** (22 pts): HU28 a HU32 (cuentas del
 personal: crear, consultar, cambiar rol, desactivar/reactivar, asignar docente
-titular), HU04 (pase QR del titular) y HU05 (autorización a un tercero). El plan
+titular), HU04 (pase QR del titular) y HU05 (autorización a un tercero); de él ya
+están HU28 (crear la cuenta del personal, con su usuario institucional) y HU29 en
+parte (listado con búsqueda y ficha). El plan
 está en `../docs/backlog/plan-de-sprints.md` y el mapa historia↔código en
 `../docs/backlog/trazabilidad.md`: consúltelos antes de dar por pendiente o por
 hecha una historia.

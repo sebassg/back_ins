@@ -8,19 +8,19 @@ import { PARENTESCOS } from '../estudiante.types.js';
  */
 // El `error` del tipo cubre el campo que no llega: sin él, zod responde en
 // inglés («Invalid input: expected string, received undefined»).
-const numeroDocumento = z
+export const numeroDocumento = z
   .string({ error: 'Ingrese el número de documento' })
   .trim()
   .min(3, 'Ingrese el número de documento')
   .max(20, 'El número de documento no puede superar 20 caracteres');
 
-const nombres = z
+export const nombres = z
   .string({ error: 'Ingrese los nombres' })
   .trim()
   .min(2, 'Ingrese los nombres')
   .max(100, 'Los nombres no pueden superar 100 caracteres');
 
-const apellidos = z
+export const apellidos = z
   .string({ error: 'Ingrese los apellidos' })
   .trim()
   .min(2, 'Ingrese los apellidos')
@@ -28,18 +28,18 @@ const apellidos = z
 
 // El correo se guarda en collation binaria, así que la aplicación lo normaliza
 // a minúsculas: de lo contrario la misma dirección entraría dos veces.
-const correo = z
+export const correo = z
   .email({ error: 'Ingrese un correo electrónico válido' })
   .max(150, 'Ingrese un correo electrónico válido')
   .transform((valor) => valor.trim().toLowerCase());
 
-const telefono = z
+export const telefono = z
   .string()
   .trim()
   .max(20, 'El teléfono no puede superar 20 caracteres')
   .optional();
 
-const tipoDocumento = z.enum(TIPOS_DOCUMENTO, {
+export const tipoDocumento = z.enum(TIPOS_DOCUMENTO, {
   error: 'Seleccione un tipo de documento válido',
 });
 
