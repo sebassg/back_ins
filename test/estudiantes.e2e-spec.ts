@@ -360,17 +360,19 @@ describe('Estudiantes (e2e)', () => {
       await api().get('/api/v1/grupos').expect(401);
     });
 
-    it('la docente sí puede consultar los grupos (los necesita en portería)', async () => {
+    it('la docente titular puede consultar su grupo (lo necesita en portería, HU37-E4)', async () => {
       const docente = await crearUsuario('DOCENTE');
+      await db.query(
+        'UPDATE grupo SET docente_id = (SELECT id FROM usuario WHERE uuid = ?) WHERE id = ?',
+        [docente.uuid, grupoId],
+      );
 
       const { body } = await api()
         .get('/api/v1/grupos')
         .set('Authorization', `Bearer ${docente.accessToken}`)
         .expect(200);
 
-      expect(body.some((g: { id: string }) => g.id === String(grupoId))).toBe(
-        true,
-      );
+      expect(body.map((g: { id: string }) => g.id)).toEqual([String(grupoId)]);
     });
   });
 });

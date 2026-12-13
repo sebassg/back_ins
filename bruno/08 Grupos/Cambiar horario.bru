@@ -1,0 +1,40 @@
+meta {
+  name: Cambiar horario
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/grupos/{{grupoNuevoId}}/horario
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  if (!bru.getVar("grupoNuevoId")) {
+    bru.runner.skipRequest();
+  }
+}
+
+body:json {
+  {
+    "horario": [
+      { "dia": 1, "hora": "11:30" },
+      { "dia": 2, "hora": "11:30" },
+      { "dia": 3, "hora": "11:30" }
+    ]
+  }
+}
+
+tests {
+  test("programa el horario nuevo desde mañana", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.horarioProgramado.horario).to.have.length(3);
+  });
+}
+
+docs {
+  HU38-E2: el horario nuevo rige desde mañana (RN-S56); `horario` sigue
+  mostrando el de hoy y `horarioProgramado` el que viene. Mandar el mismo
+  horario otra vez responde 400 «Ese ya es el horario del grupo».
+}

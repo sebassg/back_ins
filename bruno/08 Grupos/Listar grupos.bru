@@ -1,0 +1,25 @@
+meta {
+  name: Listar grupos
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/grupos
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("lista los grupos con su horario resumido", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+    expect(res.body[0].horarioResumido).to.be.a("string");
+  });
+}
+
+docs {
+  HU37-E1: todos los grupos, ordenados por nombre, con horario resumido,
+  docente titular y número de estudiantes activos. HU37-E4: con sesión de una
+  DOCENTE, solo los grupos de los que es titular.
+}

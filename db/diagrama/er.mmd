@@ -8,6 +8,9 @@ erDiagram
     usuario ||--o{ usuario : "provisiona"
     grupo      ||--o{ estudiante : "agrupa"
     usuario    ||--o{ grupo : "dirige"
+    usuario    ||--o{ grupo : "crea"
+    grupo      ||--|{ grupo_horario : "sale segun"
+    usuario    ||--o{ grupo_horario : "fija"
     usuario    ||--o{ estudiante : "registra"
     usuario    ||--o{ estudiante : "actualiza"
     estudiante ||--o{ acudiente_estudiante : "tiene"
@@ -101,10 +104,22 @@ erDiagram
         bigint id PK
         varchar nombre UK "Transicion A, Jardin B"
         enum jornada "MANANA, TARDE, UNICA"
-        time hora_salida "HU05 mide 2 horas contra ella; cambiarla es HU23-E1, pendiente"
-        bigint docente_id FK "docente titular; la asigna HU32-E1, pendiente y sin uso en el codigo"
+        time hora_salida "hora de referencia: la mas frecuente del horario vigente; la de un dia sale de grupo_horario"
+        bigint docente_id FK "docente titular, NULL si no tiene; la asigna HU32-E1"
+        bigint creado_por FK "quien creo el grupo (HU36-E1); NULL en la semilla"
         datetime creado_en
         datetime actualizado_en
+    }
+
+    grupo_horario {
+        bigint id PK
+        bigint grupo_id FK
+        tinyint dia_semana "ISO 8601: 1 lunes, 6 sabado"
+        time hora_salida
+        date vigente_desde "al crear, hoy; al cambiar (HU38-E2), manana"
+        date vigente_hasta "NULL mientras rige o esta programado"
+        bigint creado_por FK "NULL en el horario que trajo la migracion"
+        datetime creado_en
     }
 
     estudiante {

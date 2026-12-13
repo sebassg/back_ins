@@ -18,7 +18,6 @@ import type {
   EstadoEstudiante,
   EstadoVinculo,
   FichaEstudiante,
-  Grupo,
   Parentesco,
   ResumenEstudiante,
 } from './estudiante.types.js';
@@ -86,19 +85,6 @@ export class EstudiantesRepository {
     @InjectDataSource() private readonly db: DataSource,
     private readonly usuarios: UsuariosRepository,
   ) {}
-
-  async listarGrupos(): Promise<Grupo[]> {
-    const filas = await this.db.query(
-      `SELECT id, nombre, jornada, TIME_FORMAT(hora_salida, '%H:%i') AS hora_salida
-         FROM grupo ORDER BY nombre`,
-    );
-    return filas.map((fila: Record<string, string>): Grupo => ({
-      id: String(fila.id),
-      nombre: fila.nombre,
-      jornada: fila.jornada as Grupo['jornada'],
-      horaSalida: fila.hora_salida,
-    }));
-  }
 
   async grupoExiste(grupoId: number): Promise<boolean> {
     const [fila] = await this.db.query(

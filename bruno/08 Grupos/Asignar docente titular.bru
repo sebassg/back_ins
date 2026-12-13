@@ -1,0 +1,37 @@
+meta {
+  name: Asignar docente titular
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/grupos/{{grupoNuevoId}}/docente
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  if (!bru.getVar("grupoNuevoId") || !bru.getVar("uuidDocente")) {
+    bru.runner.skipRequest();
+  }
+}
+
+body:json {
+  {
+    "docenteUuid": "{{uuidDocente}}"
+  }
+}
+
+tests {
+  test("asigna la titular y deja el relevo en el historial", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.historial[0].accion).to.equal("GRUPO_DOCENTE_ASIGNADA");
+  });
+}
+
+docs {
+  HU32-E1: asigna la docente titular; HU32-E3: si ya había otra, la releva y el
+  cambio queda en el historial. HU32-E2: una cuenta que no es DOCENTE o no está
+  activa responde 400 «La titular de un grupo debe ser una cuenta docente
+  activa».
+}

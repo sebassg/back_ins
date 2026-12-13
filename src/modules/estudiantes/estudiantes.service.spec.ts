@@ -79,7 +79,6 @@ function crear({
     buscarVinculo: vi.fn(),
     actualizarVinculo: vi.fn(),
     marcarActualizada: vi.fn(),
-    listarGrupos: vi.fn(),
   };
   const usuarios = {
     buscarEstado: vi

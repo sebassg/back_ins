@@ -1,0 +1,45 @@
+meta {
+  name: Crear grupo
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/grupos
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "nombre": "Jardín Bruno {{$randomInt}}",
+    "horario": [
+      { "dia": 1, "hora": "12:00" },
+      { "dia": 2, "hora": "12:00" },
+      { "dia": 3, "hora": "12:00" },
+      { "dia": 4, "hora": "12:00" },
+      { "dia": 5, "hora": "11:00" }
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("grupoNuevoId", res.body.id);
+  }
+}
+
+tests {
+  test("crea el grupo con su horario semanal", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.horarioResumido).to.equal("L–J 12:00 · V 11:00");
+  });
+}
+
+docs {
+  HU36-E1: el grupo con su horario semanal, vigente desde hoy. `docenteUuid`
+  es opcional. HU36-E2: un nombre en uso (sin distinguir mayúsculas ni
+  espacios de sobra) responde 409 con `campo: "nombre"`. HU36-E3: sin días
+  responde 400 «Marca al menos un día de clase»; un día sin hora, 400 «Indica
+  la hora de salida del día» con la lista `dias`.
+}
