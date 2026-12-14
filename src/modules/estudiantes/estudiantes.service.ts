@@ -25,7 +25,6 @@ import type {
 import type {
   EstudianteRegistrado,
   FichaEstudiante,
-  Grupo,
   ResumenEstudiante,
 } from './estudiante.types.js';
 import {
@@ -56,10 +55,6 @@ export class EstudiantesService {
     config: ConfigService<Env, true>,
   ) {
     this.versionAviso = config.get('VERSION_AVISO_PRIVACIDAD', { infer: true });
-  }
-
-  grupos(): Promise<Grupo[]> {
-    return this.estudiantes.listarGrupos();
   }
 
   /**

@@ -1,0 +1,31 @@
+meta {
+  name: Detalle del grupo
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/grupos/{{grupoNuevoId}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  if (!bru.getVar("grupoNuevoId")) {
+    bru.runner.skipRequest();
+  }
+}
+
+tests {
+  test("trae el horario día por día y el historial", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.horario).to.be.an("array");
+    expect(res.body.historial).to.be.an("array");
+  });
+}
+
+docs {
+  HU37-E2: horario día por día, titular, estudiantes activos, el horario
+  programado desde mañana si lo hay (HU38-E2) y el historial con fecha y autor
+  (HU38-E5). Una DOCENTE que no es titular del grupo recibe 403 (HU37-E4).
+}

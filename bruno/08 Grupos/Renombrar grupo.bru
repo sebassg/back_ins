@@ -1,0 +1,35 @@
+meta {
+  name: Renombrar grupo
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/grupos/{{grupoNuevoId}}
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  if (!bru.getVar("grupoNuevoId")) {
+    bru.runner.skipRequest();
+  }
+}
+
+body:json {
+  {
+    "nombre": "Jardín Bruno renombrado {{$randomInt}}"
+  }
+}
+
+tests {
+  test("guarda el nombre nuevo", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.historial[0].accion).to.equal("GRUPO_ACTUALIZADO");
+  });
+}
+
+docs {
+  HU38-E1: corrige el nombre, que sigue siendo único (HU36-E2), y deja el
+  cambio en el historial.
+}

@@ -4,10 +4,10 @@ import { UsuariosModule } from '../usuarios/usuarios.module.js';
 import { EstudiantesController } from './estudiantes.controller.js';
 import { EstudiantesRepository } from './estudiantes.repository.js';
 import { EstudiantesService } from './estudiantes.service.js';
-import { GruposController } from './grupos.controller.js';
 
 /**
- * EP01: estudiantes, grupos y su vínculo con los acudientes.
+ * EP01: estudiantes y su vínculo con los acudientes. Los grupos son de
+ * `GruposModule` (HU36–HU38).
  *
  * La cuenta del acudiente la escribe `UsuariosRepository`, que es de su
  * módulo; aquí se compone la transacción que registra todo de una vez.
@@ -15,7 +15,7 @@ import { GruposController } from './grupos.controller.js';
  */
 @Module({
   imports: [AuditoriaModule, UsuariosModule],
-  controllers: [EstudiantesController, GruposController],
+  controllers: [EstudiantesController],
   providers: [EstudiantesRepository, EstudiantesService],
   exports: [EstudiantesRepository],
 })

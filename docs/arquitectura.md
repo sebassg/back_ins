@@ -78,11 +78,25 @@ El módulo de EP01 sigue la misma forma, sin `handlers/`, `policies/` ni
 src/modules/estudiantes/
 ├── estudiantes.module.ts
 ├── estudiantes.controller.ts   HTTP: DTOs, 201, 409 con el campo en conflicto
-├── grupos.controller.ts        los grupos, para poder elegir el del estudiante
 ├── estudiantes.service.ts      reglas: duplicidad, reutilizar al acudiente, activación
 ├── estudiantes.repository.ts   la transacción de HU01-E1 y las consultas
 ├── estudiante.types.ts         los ENUM del dominio y la forma de la ficha
 └── dto/                        esquemas zod de la petición
+```
+
+Los grupos tienen su propio módulo desde HU36; el de estudiantes solo
+comprueba que el grupo elegido exista:
+
+```
+src/modules/grupos/
+├── grupos.module.ts
+├── grupos.controller.ts   HTTP: crear, listar, detalle, nombre, horario y titular
+├── grupos.service.ts      reglas: nombre único, horario completo, titular docente activa,
+│                          el horario nuevo rige desde mañana, la docente solo ve sus grupos
+├── grupos.repository.ts   `grupo` y `grupo_horario` (versionado), y el historial leído de `auditoria`
+├── horario.ts             funciones puras: normalizar el nombre, resumir el horario
+├── grupo.types.ts
+└── dto/
 ```
 
 La cuenta del acudiente la escribe `UsuariosRepository.insertarAcudienteEn()`,
@@ -119,7 +133,8 @@ src/
 |---|---|---|
 | `auth` | HU12, HU27 | Inicio de sesión, renovación, cierre, activación y recuperación. Políticas por rol |
 | `usuarios` | EP01, HU27, HU28, HU29 | Provisión de cuentas (acudientes con EP01, personal con HU28), listado y ficha del personal (HU29) y desactivación |
-| `estudiantes` | EP01 | Estudiantes, grupos y su vínculo con acudientes |
+| `estudiantes` | EP01 | Estudiantes y su vínculo con acudientes |
+| `grupos` | HU36, HU37, HU38, HU32 | Grupos con su horario semanal versionado y su docente titular; de aquí sale la hora de salida de un día (HU23, HU04–HU06) |
 | `pases` | HU04, HU05 | Código QR del titular y autorizaciones temporales a terceros |
 | `entregas` | HU06, HU11 | Validación en portería, registro de la entrega y alertas |
 | `restricciones` | EP02, HU11 | Restricciones de custodia con soporte legal e incidentes |

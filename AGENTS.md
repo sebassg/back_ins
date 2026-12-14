@@ -43,11 +43,11 @@ El **Sprint 1 ya está entregado** (23 pts): HU12 (acceso del acudiente), HU27
 (acceso del personal por rol), HU33 (activación de la cuenta y ciclo de la
 sesión) y las tres historias de EP01 — HU01 registrar estudiante, HU02
 consultarlos, HU03 actualizar la ficha; de EP01 hay API probada pero ninguna
-pantalla. El **siguiente es el Sprint 2** (22 pts): HU28 a HU32 (cuentas del
-personal: crear, consultar, cambiar rol, desactivar/reactivar, asignar docente
-titular), HU04 (pase QR del titular) y HU05 (autorización a un tercero); de él ya
-están HU28 (crear la cuenta del personal, con su usuario institucional) y HU29 en
-parte (listado con búsqueda y ficha). El plan
+pantalla. El **Sprint 2 está en curso** (35 pts, fijado por el Product Backlog
+del 2026-12-12): HU05, HU28, HU29, HU06, HU32, HU36, HU04, HU23, HU37 y HU38. De
+él ya están HU28 (crear la cuenta del personal, con su usuario institucional),
+HU29 en parte (listado con búsqueda y ficha) y la API de los grupos con horario
+semanal y docente titular (HU36, HU37, HU38 y HU32, módulo `grupos`). El plan
 está en `../docs/backlog/plan-de-sprints.md` y el mapa historia↔código en
 `../docs/backlog/trazabilidad.md`: consúltelos antes de dar por pendiente o por
 hecha una historia.
@@ -78,7 +78,7 @@ hecha una historia.
   `db/diagrama/er.mmd` y de `db/diagrama/CHANGELOG.md`. El diseño y su porqué
   están en `db/README.md`: léalo antes de tocar las tablas de usuarios o de
   sesión.
-- **Once tablas, separadas por responsabilidad.** Las siete de
+- **Doce tablas, separadas por responsabilidad.** Las siete de
   `001_hu07_hu12_autenticacion.sql` (HU12, HU27 y HU33): `usuario` (quién es la
   persona), `credencial` (1:1, lo que cambia al entrar: hash, intentos fallidos,
   bloqueo), `sesion` (una por inicio de sesión, es la *familia* de refresh tokens
@@ -92,6 +92,10 @@ hecha una historia.
   preescolar no inicia sesión), `acudiente_estudiante` (quién responde por él y
   con qué parentesco; es tabla y no una columna porque la relación es N:M) y
   `autorizacion_tratamiento_datos` (el consentimiento de la Ley 1581 de 2012).
+  Y la de `004_hu36_grupos_horario.sql` (HU36–HU38): `grupo_horario`, el
+  horario semanal **versionado** de cada grupo (una hora por día de clase, con
+  `vigente_desde`/`vigente_hasta`); `grupo.hora_salida` quedó como hora de
+  referencia, y la hora de un día concreto se lee de `grupo_horario`.
   No mueva columnas de acceso a `usuario` ni agregue banderas deducibles del
   estado (no existe un `debe_cambiar_contrasena` a propósito).
 - **El rol es un dato técnico quemado**: ENUM `usuario.rol` con `ACUDIENTE`,

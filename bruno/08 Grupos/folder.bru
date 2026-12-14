@@ -1,0 +1,15 @@
+meta {
+  name: 08 Grupos
+  seq: 8
+}
+
+docs {
+  HU36 (crear), HU37 (consultar), HU38 (editar) y HU32 (docente titular).
+  Crear y editar requieren sesión de un ADMINISTRATIVO; consultar también lo
+  puede una DOCENTE, que solo ve los grupos de los que es titular (HU37-E4).
+
+  Orden sugerido: "Crear grupo" (guarda `grupoNuevoId`), "Detalle del grupo",
+  "Renombrar grupo", "Cambiar horario" y "Asignar docente titular". Para el
+  último, ponga en `uuidDocente` el uuid de una cuenta DOCENTE activa (sale de
+  "03 Usuarios").
+}

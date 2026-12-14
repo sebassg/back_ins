@@ -106,10 +106,8 @@ saberlo antes de darlas por rotas o por sobrantes.
 
 | Columna | Qué falta | Historia |
 |---|---|---|
-| `grupo.docente_id` | Ningún archivo de `src/` la lee ni la escribe, y no está en la interfaz `Grupo`: la API no la expone | HU32-E1, pendiente |
-| `grupo.hora_salida` | Se expone en `GET /grupos`, pero no hay endpoint que la modifique | HU23-E1, pendiente |
 | `autorizacion_tratamiento_datos.revocado_en` | Se lee y se expone como `AutorizacionDatos.revocadoEn`, pero nada la escribe: siempre `null`. Revocar es un derecho de la Ley 1581 de 2012 y **ninguna historia tiene el escenario** | sin historia (X-9) |
-| `auditoria` entera | Se escribe desde trece puntos y no hay un solo `SELECT` sobre ella en `src/` | HU22, pendiente |
+| `auditoria` entera | Se escribe desde muchos puntos y solo se lee en el historial de un grupo (`GruposRepository.historial`, HU38-E5); la bitácora y los reportes son HU22 | HU22, pendiente |
 
 ## v3 — HU28 (crear una cuenta de personal con su rol)
 
@@ -125,9 +123,41 @@ documento de otra persona.
 El script es idempotente (`ADD COLUMN IF NOT EXISTS`, `ADD UNIQUE KEY IF NOT
 EXISTS`): `install.sh` aplica todas las migraciones en cada arranque.
 
+## v4 — HU36 a HU38 (grupos con horario semanal) y HU32 (docente titular)
+
+Script: `db/migrations/004_hu36_grupos_horario.sql`
+
+**Una tabla nueva**, `grupo_horario`: una fila por grupo, día de la semana y
+vigencia. Un grupo ya no tiene una sola hora de salida sino una por día de clase
+(HU36-E1, RN-S55), y el horario es **versionado** porque HU38-E2 hace regir el
+nuevo desde mañana sin tocar hoy ni los días pasados: el cambio cierra el
+vigente con `vigente_hasta = hoy` e inserta el nuevo con `vigente_desde =
+mañana`. Así la hora de cualquier fecha pasada se reconstruye (RN-S54) y nada se
+borra, salvo un horario programado que nunca llegó a regir porque se volvió a
+cambiar el mismo día (el historial de `auditoria` conserva los dos cambios).
+
+**Cambios en `grupo`**:
+
+- `creado_por` (FK a `usuario`, `NULL` en los grupos de la semilla): quién creó
+  el grupo (HU36-E1).
+- `docente_id` pasa a admitir `NULL`: un grupo puede no tener titular todavía.
+  Que sea una cuenta DOCENTE activa lo valida la aplicación (HU32-E2).
+- `hora_salida` se conserva como **hora de referencia** —la más frecuente del
+  horario vigente— para el selector de grupo de HU01, que ya la lee. La hora de
+  un día concreto sale de `grupo_horario`, no de esta columna.
+
+La migración da a los grupos que ya existían un horario de lunes a viernes a su
+hora de siempre, vigente desde su creación. Sin tabla de historial: los cambios
+de nombre, horario y titular van a `auditoria`, que es inmutable (RNF-04), y el
+detalle del grupo los lee de ahí (HU38-E5).
+
+**«Hoy» es la fecha de Colombia**, calculada en la aplicación
+(`src/common/fecha-local.ts`) y pasada a SQL: la conexión está en UTC y
+`CURDATE()` diría que ya es mañana desde las 7 de la noche.
+
 ## Pendiente en las próximas HU
 
 - **HU04/HU05**: `pase_qr`, `autorizacion_tercero`, `tercero`.
 - **HU06**: `entrega` (bitácora de entregas).
 - **EP02/HU11**: `restriccion_custodia`, `soporte_legal`, `incidente_seguridad`.
-- **EP03**: `excepcion_retiro`. **EP04**: `excusa_medica`. **EP05**: `cambio_hora_salida`.
+- **EP03**: `excepcion_retiro`. **EP04**: `excusa_medica`. **HU23**: `cambio_hora_salida` (el cambio puntual, que prevalece sobre `grupo_horario`).
