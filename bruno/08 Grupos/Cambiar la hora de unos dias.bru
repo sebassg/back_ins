@@ -1,0 +1,48 @@
+meta {
+  name: Cambiar la hora de unos dias
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/grupos/{{grupoNuevoId}}/cambios-hora
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  if (!bru.getVar("grupoNuevoId")) {
+    bru.runner.skipRequest();
+  }
+  // El próximo lunes, en la fecha local.
+  const hoy = new Date();
+  const dias = (8 - hoy.getDay()) % 7 || 7;
+  const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + dias);
+  const f = (n) => String(n).padStart(2, "0");
+  bru.setVar("proximoLunes", `${lunes.getFullYear()}-${f(lunes.getMonth() + 1)}-${f(lunes.getDate())}`);
+}
+
+body:json {
+  {
+    "fechas": ["{{proximoLunes}}"],
+    "hora": "10:15",
+    "motivo": "REUNION_DOCENTES"
+  }
+}
+
+tests {
+  test("registra el cambio y avisa", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.dias[0].hora).to.equal("10:15");
+    expect(res.body.avisados).to.be.a("number");
+  });
+}
+
+docs {
+  HU23-E1: cambio puntual de la hora de salida para uno o varios días desde hoy,
+  con su motivo (FESTIVIDAD, REUNION_DOCENTES, TERMINO_ANTICIPADO,
+  JORNADA_PEDAGOGICA u OTRO con `detalle`). No toca el horario semanal.
+  HU23-E2: un día pasado, sin clase o con la misma hora responde 400 con
+  `campo` y las fechas. HU23-E4: solo la titular del grupo o el personal
+  administrativo; otra docente recibe 403.
+}

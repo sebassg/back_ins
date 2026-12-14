@@ -90,10 +90,13 @@ comprueba que el grupo elegido exista:
 ```
 src/modules/grupos/
 ├── grupos.module.ts
-├── grupos.controller.ts   HTTP: crear, listar, detalle, nombre, horario y titular
+├── grupos.controller.ts   HTTP: crear, listar, detalle, nombre, horario, titular y cambios de hora
 ├── grupos.service.ts      reglas: nombre único, horario completo, titular docente activa,
 │                          el horario nuevo rige desde mañana, la docente solo ve sus grupos
 ├── grupos.repository.ts   `grupo` y `grupo_horario` (versionado), y el historial leído de `auditoria`
+├── cambios-hora.service.ts     HU23: días desde hoy, misma hora, titular o administrativo; aviso por correo
+├── cambios-hora.repository.ts  `cambio_hora_salida` y a quién avisar
+├── hora-salida.service.ts      la hora de salida efectiva de un grupo en una fecha (RN-S54)
 ├── horario.ts             funciones puras: normalizar el nombre, resumir el horario
 ├── grupo.types.ts
 └── dto/
@@ -134,7 +137,7 @@ src/
 | `auth` | HU12, HU27 | Inicio de sesión, renovación, cierre, activación y recuperación. Políticas por rol |
 | `usuarios` | EP01, HU27, HU28, HU29 | Provisión de cuentas (acudientes con EP01, personal con HU28), listado y ficha del personal (HU29) y desactivación |
 | `estudiantes` | EP01 | Estudiantes y su vínculo con acudientes |
-| `grupos` | HU36, HU37, HU38, HU32 | Grupos con su horario semanal versionado y su docente titular; de aquí sale la hora de salida de un día (HU23, HU04–HU06) |
+| `grupos` | HU36, HU37, HU38, HU32, HU23 | Grupos con su horario semanal versionado, su docente titular y sus cambios puntuales de hora; `HoraSalidaService` da la hora de salida efectiva de un día, que leen HU04–HU06 |
 | `pases` | HU04, HU05 | Código QR del titular y autorizaciones temporales a terceros |
 | `entregas` | HU06, HU11 | Validación en portería, registro de la entrega y alertas |
 | `restricciones` | EP02, HU11 | Restricciones de custodia con soporte legal e incidentes |

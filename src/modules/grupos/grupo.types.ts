@@ -42,10 +42,27 @@ export interface CambioDelGrupo {
   detalle: Record<string, unknown> | null;
 }
 
+/**
+ * HU23: un cambio puntual de la hora de salida para una fecha. Prevalece sobre
+ * el horario semanal ese día (RN-S54).
+ */
+export interface CambioPuntual {
+  /** Común a las fechas que se registraron juntas. */
+  cambio: string;
+  fecha: string;
+  hora: string;
+  horaAnterior: string;
+  motivo: string;
+  detalle: string | null;
+  autor: string | null;
+}
+
 /** HU37-E2: el detalle de un grupo. */
 export interface GrupoDetalle extends GrupoResumen {
   /** El horario que rige desde mañana, si el personal lo cambió (HU38-E2). */
   horarioProgramado: { vigenteDesde: string; horario: DiaDeClase[] } | null;
+  /** HU23, HU37-E2: los cambios puntuales de hoy en adelante. */
+  proximosCambios: CambioPuntual[];
   listaEstudiantes: EstudianteDelGrupo[];
   historial: CambioDelGrupo[];
 }

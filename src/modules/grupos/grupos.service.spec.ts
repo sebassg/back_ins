@@ -66,10 +66,12 @@ function crear({
       .mockImplementation(async (uuid: string) => todas[uuid] ?? null),
   };
   const auditoria = { registrar: vi.fn().mockResolvedValue(undefined) };
+  const cambios = { proximos: vi.fn().mockResolvedValue([]) };
   const servicio = new GruposService(
     grupos as never,
     usuarios as never,
     auditoria as never,
+    cambios as never,
   );
   vi.spyOn(servicio, 'hoy').mockReturnValue(HOY);
   return { servicio, grupos, auditoria };
