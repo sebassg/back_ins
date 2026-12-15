@@ -36,5 +36,7 @@ describe('Límite de peticiones (e2e)', () => {
 
     for (let i = 0; i < 10; i++) await intento().expect(401);
     await intento().expect(429);
-  });
+    // Son once hashes de contraseña seguidos, costosos a propósito: con las
+    // demás suites en paralelo, los 5 s por omisión no alcanzan en CI.
+  }, 20_000);
 });

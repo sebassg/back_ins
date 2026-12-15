@@ -26,7 +26,8 @@ const a = (hora: string, fecha = LUNES) =>
 describe('Pase, autorización y entrega (e2e)', () => {
   let app: INestApplication;
   let db: DataSource;
-  let hasher: PasswordHasher;
+  /** Uno para todas las cuentas: calcularlo es costoso a propósito. */
+  let hash: string;
   let correos: InMemoryMailTransport;
   const reloj = { ahora: () => a('11:50') };
   const restringidos = new Set<string>();
@@ -49,7 +50,7 @@ describe('Pase, autorización y entrega (e2e)', () => {
     );
     await db.query(
       `INSERT INTO credencial (usuario_id, hash_contrasena) SELECT id, ? FROM usuario WHERE uuid = ?`,
-      [await hasher.hash(CLAVE), uuid],
+      [hash, uuid],
     );
     const { body } = await api()
       .post('/api/v1/auth/iniciar-sesion')
@@ -135,7 +136,7 @@ describe('Pase, autorización y entrega (e2e)', () => {
     app.setGlobalPrefix('api/v1');
     await app.init();
     db = app.get<DataSource>(getDataSourceToken());
-    hasher = app.get(PasswordHasher);
+    hash = await app.get(PasswordHasher).hash(CLAVE);
     correos = app.get(MailTransport) as InMemoryMailTransport;
   });
 
@@ -447,7 +448,9 @@ describe('Pase, autorización y entrega (e2e)', () => {
         post('/entregas', docente.token, { codigo }),
         post('/entregas', docente.token, { codigo }),
       ]);
-      expect(new Set(respuestas.map((r) => r.status))).toEqual(new Set([201, 409]));
+      expect(new Set(respuestas.map((r) => r.status))).toEqual(
+        new Set([201, 409]),
+      );
 
       const [usado] = await validar(docente.token, { codigo });
       expect(usado).toMatchObject({
