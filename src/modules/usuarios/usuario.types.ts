@@ -16,7 +16,12 @@ export const TIPOS_DOCUMENTO = ['CC', 'TI', 'RC', 'CE', 'PA', 'PEP'] as const;
 export type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number];
 
 /** ENUM `usuario.estado`. El bloqueo por intentos NO es un estado: vive en `credencial`. */
-export type EstadoUsuario = 'PENDIENTE_ACTIVACION' | 'ACTIVO' | 'INACTIVO';
+export const ESTADOS_USUARIO = [
+  'PENDIENTE_ACTIVACION',
+  'ACTIVO',
+  'INACTIVO',
+] as const;
+export type EstadoUsuario = (typeof ESTADOS_USUARIO)[number];
 
 /**
  * El usuario de una petición autenticada, tal como lo lee `JwtAuth` de los
@@ -63,6 +68,8 @@ export interface CuentaDePersonal {
   usuarioInstitucional: string | null;
   rol: Rol;
   estado: EstadoUsuario;
+  /** Último inicio de sesión correcto, en ISO 8601; `null` si nunca ha entrado. */
+  ultimoIngreso: string | null;
 }
 
 /** HU29-E2: la ficha de una cuenta, con quién la creó y si ya la activó. */
@@ -71,6 +78,7 @@ export interface FichaDeCuenta extends PerfilUsuario {
   creadoPor: string | null;
   creadoEn: string;
   activada: boolean;
+  ultimoIngreso: string | null;
 }
 
 declare module '@nestjs/authentication' {

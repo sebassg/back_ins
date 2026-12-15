@@ -7,6 +7,7 @@ import {
   telefono,
   tipoDocumento,
 } from '../../estudiantes/dto/estudiante.dto.js';
+import { ESTADOS_USUARIO } from '../usuario.types.js';
 
 /**
  * HU28-E2: el usuario institucional no puede ser solo dígitos. Hay una sola
@@ -45,8 +46,17 @@ export const crearCuentaSchema = z.object({
 });
 export type CrearCuentaDto = z.infer<typeof crearCuentaSchema>;
 
-/** HU29-E1: búsqueda por nombre, documento o usuario, paginada. */
+/**
+ * HU29-E1: filtros por rol y por estado, que se combinan con la búsqueda por
+ * nombre, documento o usuario; paginada.
+ */
 export const buscarCuentasSchema = z.object({
+  rol: z
+    .enum(ROLES_DE_PERSONAL, { error: 'El rol del filtro no es válido' })
+    .optional(),
+  estado: z
+    .enum(ESTADOS_USUARIO, { error: 'El estado del filtro no es válido' })
+    .optional(),
   buscar: z.string().trim().max(100).optional(),
   pagina: z.coerce.number().int().min(1).default(1),
   porPagina: z.coerce.number().int().min(1).max(100).default(20),

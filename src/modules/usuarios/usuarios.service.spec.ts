@@ -1,5 +1,9 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { crearCuentaSchema, type CrearCuentaDto } from './dto/usuario.dto.js';
+import {
+  buscarCuentasSchema,
+  crearCuentaSchema,
+  type CrearCuentaDto,
+} from './dto/usuario.dto.js';
 import type { PerfilUsuario, UsuarioAutenticado } from './usuario.types.js';
 import { ConflictoDeRegistro } from './usuarios.repository.js';
 import { UsuariosService } from './usuarios.service.js';
@@ -159,6 +163,33 @@ describe('crearCuentaSchema (HU28-E1, HU28-E2)', () => {
       crearCuentaSchema.safeParse({ ...base, rol: 'ACUDIENTE' }).success,
     ).toBe(false);
   });
+});
+
+describe('buscarCuentasSchema (HU29-E1)', () => {
+  it('sin filtros trae todo el personal, en la primera página', () => {
+    expect(buscarCuentasSchema.parse({})).toEqual({ pagina: 1, porPagina: 20 });
+  });
+
+  it('combina rol, estado y búsqueda', () => {
+    expect(
+      buscarCuentasSchema.parse({
+        rol: 'DOCENTE',
+        estado: 'PENDIENTE_ACTIVACION',
+        buscar: ' lili ',
+      }),
+    ).toMatchObject({
+      rol: 'DOCENTE',
+      estado: 'PENDIENTE_ACTIVACION',
+      buscar: 'lili',
+    });
+  });
+
+  it.each([{ rol: 'ACUDIENTE' }, { rol: 'RECTOR' }, { estado: 'BLOQUEADO' }])(
+    'rechaza un filtro que no es del personal: %o',
+    (filtro) => {
+      expect(buscarCuentasSchema.safeParse(filtro).success).toBe(false);
+    },
+  );
 });
 
 describe('UsuariosService.fichaCuenta (HU29-E2)', () => {

@@ -46,7 +46,7 @@ consultarlos, HU03 actualizar la ficha; de EP01 hay API probada pero ninguna
 pantalla. El **Sprint 2 está en curso** (35 pts, fijado por el Product Backlog
 del 2026-12-12): HU05, HU28, HU29, HU06, HU32, HU36, HU04, HU23, HU37 y HU38. De
 él ya están HU28 (crear la cuenta del personal, con su usuario institucional),
-HU29 en parte (listado con búsqueda y ficha) y la API de los grupos con horario
+HU29 (listado con búsqueda, filtros y último ingreso, y ficha), la API de los grupos con horario
 semanal y docente titular (HU36, HU37, HU38 y HU32, módulo `grupos`) y el
 cambio puntual de la hora de salida (HU23, en el mismo módulo). El plan
 está en `../docs/backlog/plan-de-sprints.md` y el mapa historia↔código en

@@ -57,7 +57,10 @@ export class UsuariosController {
     return this.usuarios.crearCuenta(dto, actor, ip);
   }
 
-  /** HU29-E1: las cuentas del personal, con búsqueda por nombre, documento o usuario. */
+  /**
+   * HU29-E1: las cuentas del personal, filtradas por rol y por estado y con
+   * búsqueda por nombre, documento o usuario. HU29-E3: solo el administrativo.
+   */
   @Can(RolPolicy, 'administrativo')
   @Get()
   listar(
