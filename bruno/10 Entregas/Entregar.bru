@@ -1,0 +1,28 @@
+meta {
+  name: Entregar
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/entregas
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "codigo": "{{codigoPase}}",
+    "documentoCotejado": true
+  }
+}
+
+script:pre-request {
+  if (!bru.getVar("codigoPase")) {
+    bru.runner.skipRequest();
+  }
+}
+
+docs {
+  HU06-E2, E3. Es irreversible: `entrega` es inmutable (RNF-04).
+}

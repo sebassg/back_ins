@@ -1,0 +1,21 @@
+meta {
+  name: Pase del tercero
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/autorizaciones/{{uuidAutorizacion}}/pase
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  if (!bru.getVar("uuidAutorizacion")) {
+    bru.runner.skipRequest();
+  }
+}
+
+docs {
+  HU05-E3.
+}

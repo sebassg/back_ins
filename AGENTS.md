@@ -47,8 +47,10 @@ pantalla. El **Sprint 2 está en curso** (35 pts, fijado por el Product Backlog
 del 2026-12-12): HU05, HU28, HU29, HU06, HU32, HU36, HU04, HU23, HU37 y HU38. De
 él ya están HU28 (crear la cuenta del personal, con su usuario institucional),
 HU29 (listado con búsqueda, filtros y último ingreso, y ficha), la API de los grupos con horario
-semanal y docente titular (HU36, HU37, HU38 y HU32, módulo `grupos`) y el
-cambio puntual de la hora de salida (HU23, en el mismo módulo). El plan
+semanal y docente titular (HU36, HU37, HU38 y HU32, módulo `grupos`), el
+cambio puntual de la hora de salida (HU23, en el mismo módulo), el pase QR y la
+autorización a un tercero (HU04 y HU05, módulo `pases`) y la validación y entrega
+en la portería (HU06, módulo `entregas`). El plan
 está en `../docs/backlog/plan-de-sprints.md` y el mapa historia↔código en
 `../docs/backlog/trazabilidad.md`: consúltelos antes de dar por pendiente o por
 hecha una historia.
@@ -102,6 +104,13 @@ hecha una historia.
   **La hora de salida de una fecha se pide a `HoraSalidaService`** (módulo
   `grupos`), nunca a una tabla: combina el horario semanal vigente y el
   cambio puntual (RN-S54).
+  Las de HU04, HU05 y HU06 son `006`, `007` y `008`: `pase_qr`,
+  `autorizacion_tercero` y `entrega`, esta última inmutable por triggers. **Un
+  pase o una autorización «vencidos» no son un estado guardado**: los calcula
+  `PasesService` con la hora de salida efectiva y `PASE_MARGEN_MINUTOS`. El
+  código del QR tampoco se guarda. La hora se pide a `Reloj`, no a `new Date()`.
+  Las restricciones de custodia se consultan por `RestriccionesPort`, que hasta
+  HU07 responde «ninguna».
   No mueva columnas de acceso a `usuario` ni agregue banderas deducibles del
   estado (no existe un `debe_cambiar_contrasena` a propósito).
 - **El rol es un dato técnico quemado**: ENUM `usuario.rol` con `ACUDIENTE`,

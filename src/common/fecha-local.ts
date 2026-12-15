@@ -25,3 +25,15 @@ export function sumarDias(fecha: string, dias: number): string {
     .toISOString()
     .slice(0, 10);
 }
+
+const formatoHora = new Intl.DateTimeFormat('en-GB', {
+  timeZone: ZONA,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** La hora local de la institución, `HH:MM`. */
+export function horaLocal(ahora: Date): string {
+  return formatoHora.format(ahora);
+}

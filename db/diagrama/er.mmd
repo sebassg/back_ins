@@ -20,6 +20,15 @@ erDiagram
     estudiante ||--o{ autorizacion_tratamiento_datos : "cuenta con"
     usuario    ||--o{ autorizacion_tratamiento_datos : "otorga"
     usuario    ||--o{ autorizacion_tratamiento_datos : "deja constancia de"
+    estudiante ||--o{ pase_qr : "se retira con"
+    usuario    ||--o{ pase_qr : "porta o autoriza"
+    pase_qr    ||--o| autorizacion_tercero : "nace de"
+    estudiante ||--o{ autorizacion_tercero : "puede salir con"
+    usuario    ||--o{ autorizacion_tercero : "otorga"
+    pase_qr    ||--o| entrega : "se usa en"
+    estudiante ||--o{ entrega : "es entregado en"
+    grupo      ||--o{ entrega : "registra"
+    usuario    ||--o{ entrega : "valida"
 
     usuario {
         bigint id PK
@@ -174,4 +183,54 @@ erDiagram
         varchar version_aviso "version del aviso de privacidad aceptada"
         datetime otorgado_en
         datetime revocado_en "se lee y se expone, pero nada la escribe: revocar no existe todavia (X-9)"
+    }
+
+    pase_qr {
+        bigint id PK
+        char uuid UK "el codigo del QR se deriva de el con una firma; no se guarda"
+        bigint estudiante_id FK
+        bigint acudiente_id FK "el titular: porta el pase o autorizo al tercero"
+        enum tipo "TITULAR, TERCERO, EXCEPCION"
+        date jornada "el unico dia en que vale (RN-S19, RN-S23)"
+        enum estado "VIGENTE, USADO, REVOCADO; vencido se calcula"
+        datetime usado_en
+        datetime revocado_en
+        tinyint titular_unico "generada: un pase de titular por estudiante y jornada"
+        datetime creado_en
+    }
+
+    autorizacion_tercero {
+        bigint id PK
+        char uuid UK
+        bigint estudiante_id FK
+        bigint otorgada_por FK "solo el titular (RN-S26)"
+        bigint pase_id FK "unico: su pase temporal"
+        date fecha
+        varchar nombres
+        varchar apellidos
+        enum tipo_documento "CC, CE, PA, PEP"
+        varchar numero_documento "se coteja con el fisico (RN-S24)"
+        enum parentesco
+        enum estado "VIGENTE, USADA, CANCELADA; vencida se calcula"
+        tinyint vigente_unico "generada: una vigente por persona, estudiante y dia"
+        datetime cancelada_en
+        datetime creado_en
+    }
+
+    entrega {
+        bigint id PK
+        char uuid UK
+        bigint estudiante_id FK "unico por jornada"
+        bigint grupo_id FK
+        bigint pase_id FK "unico: un pase, una entrega"
+        date jornada
+        enum tipo "TITULAR, TERCERO, EXCEPCION"
+        varchar adulto_nombre "copia de ese dia"
+        enum adulto_tipo_documento
+        varchar adulto_documento
+        varchar parentesco
+        boolean validacion_manual "HU06-E7"
+        boolean documento_cotejado "HU06-E3"
+        bigint docente_id FK
+        datetime momento "hora del servidor; tabla inmutable (RNF-04)"
     }

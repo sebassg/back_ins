@@ -177,9 +177,24 @@ El aviso a las familias (HU23-E1) queda en `auditoria` como `AVISO_NOTIFICADO`.
 La bandeja de avisos dentro de la aplicación (`aviso`, `aviso_destinatario`)
 espera a que D-11 decida el canal.
 
+## Pase, autorización a terceros y entrega — HU04, HU05, HU06
+
+Scripts: `006_hu04_pase.sql`, `007_hu05_autorizacion_tercero.sql`,
+`008_hu06_entrega.sql`
+
+**`pase_qr`**: un pase por jornada y de un solo uso. «Vencido» no se guarda: sale
+de la hora de salida efectiva más el margen, así un cambio de hora ajusta los
+pases ya emitidos (HU23-E3). El código del QR tampoco se guarda: es el `uuid` con
+una firma del servidor, sin datos del menor (RNF-02).
+
+**`autorizacion_tercero`**: los datos del tercero van en la autorización, no en
+una tabla `tercero` aparte como se había previsto: son la constancia de lo que el
+titular declaró ese día.
+
+**`entrega`**: bitácora inmutable con triggers (RNF-04). Una por estudiante y
+jornada, y una por pase.
+
 ## Pendiente en las próximas HU
 
-- **HU04/HU05**: `pase_qr`, `autorizacion_tercero`, `tercero`.
-- **HU06**: `entrega` (bitácora de entregas).
 - **EP02/HU11**: `restriccion_custodia`, `soporte_legal`, `incidente_seguridad`.
 - **EP03**: `excepcion_retiro`. **EP04**: `excusa_medica`.

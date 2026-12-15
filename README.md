@@ -14,6 +14,7 @@ autorizaciones a terceros, restricciones de custodia y bitácora.
 | v1 | HU12 (inicio de sesión del acudiente) · HU27 (inicio de sesión del personal por rol) · HU33 (activación de la cuenta y ciclo de la sesión) | Endpoints implementados, con pruebas unitarias y e2e —la desactivación de cuentas (`usuarios.service`) solo está cubierta por las de extremo a extremo— |
 | v2 | EP01 (registro de estudiantes y provisión de la cuenta del acudiente titular) | Endpoints implementados, con pruebas unitarias y e2e |
 | v3 | HU28 (crear la cuenta de un docente o administrativo) · HU29 (listado con búsqueda, filtros por rol y estado y último ingreso, y ficha) | Endpoints implementados, con pruebas unitarias y e2e |
+| v4 | HU36–HU38, HU32 y HU23 (grupos, titular y hora de salida) · HU04 (pase QR) · HU05 (autorización a un tercero) · HU06 (validación y entrega) | Endpoints implementados, con pruebas unitarias y e2e |
 
 El diseño de la base de datos, el modelo de sesión y el de roles están en
 **[`db/README.md`](db/README.md)**; el diagrama ER, en
@@ -73,6 +74,15 @@ resto exige `Authorization: Bearer <accessToken>`.
 | `PATCH estudiantes/:uuid` | HU03-E1 | Cambia la ficha del estudiante |
 | `PATCH estudiantes/:uuid/acudientes/:uuidAcudiente` | HU03-E2 | Datos de contacto del acudiente y estado de su vínculo |
 | `GET grupos` | HU01-E1 | Los grupos de preescolar, para elegir el del estudiante |
+| `GET pases/mios` | HU04-E1 a E4 | Pase de hoy de cada estudiante a cargo; el código solo si está vigente |
+| `GET autorizaciones/ventana` | HU05-E2 | Días que se pueden elegir, con su hora de salida (`?estudianteUuid=`) |
+| `POST autorizaciones` | HU05-E1 · HU05-E4 | Autoriza a un tercero un día; el rechazo trae `campo` y `codigo` |
+| `GET autorizaciones/mias` | HU05-E5 | Las que otorgó el titular, con su estado |
+| `GET autorizaciones/:uuid/pase` | HU05-E3 | El pase temporal, para mostrar o compartir |
+| `DELETE autorizaciones/:uuid` | HU05-E5 | Cancela, revoca el pase y avisa a la docente |
+| `GET entregas/grupo/:id` | HU06-E1 | Lista de salida del grupo, avance y novedades; solo su titular |
+| `POST entregas/validar` | HU06-E2 a E7 | Veredicto por `codigo` o por `documento`; no registra la entrega |
+| `POST entregas` | HU06-E2 · HU06-E3 | Vuelve a validar, registra la entrega e invalida el pase |
 
 Un fallo de inicio de sesión responde siempre 401 `Usuario o contraseña
 incorrectos` (HU12-E2); al quinto fallo la cuenta se bloquea 15 minutos

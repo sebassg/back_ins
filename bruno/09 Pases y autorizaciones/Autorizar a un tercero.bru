@@ -1,0 +1,39 @@
+meta {
+  name: Autorizar a un tercero
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/autorizaciones
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "estudianteUuid": "{{uuidEstudiante}}",
+    "fecha": "{{fechaAutorizacion}}",
+    "nombres": "Luz Dary",
+    "apellidos": "Ruiz Ospina",
+    "numeroDocumento": "71604332",
+    "parentesco": "TIO"
+  }
+}
+
+script:pre-request {
+  if (!bru.getVar("fechaAutorizacion")) {
+    bru.runner.skipRequest();
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("uuidAutorizacion", res.body.autorizacion.uuid);
+  }
+}
+
+docs {
+  HU05-E1. HU05-E4: el rechazo responde 400 con `campo` y `codigo`
+  (FUERA_DE_VENTANA, FUERA_DE_PLAZO, SIN_CLASE o RESTRICCION).
+}

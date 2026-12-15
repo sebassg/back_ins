@@ -1,0 +1,21 @@
+meta {
+  name: Lista de salida
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/entregas/grupo/{{grupoNuevoId}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  if (!bru.getVar("grupoNuevoId")) {
+    bru.runner.skipRequest();
+  }
+}
+
+docs {
+  HU06-E1: avance y novedades del grupo.
+}

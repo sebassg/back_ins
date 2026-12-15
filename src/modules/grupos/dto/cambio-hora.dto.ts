@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fechaCalendario } from '../../../common/fecha.schema.js';
 
 /** Los motivos del catálogo de EP05. */
 export const MOTIVOS_CAMBIO = [
@@ -10,16 +11,6 @@ export const MOTIVOS_CAMBIO = [
 ] as const;
 export type MotivoCambio = (typeof MOTIVOS_CAMBIO)[number];
 
-/** Una fecha `YYYY-MM-DD` que existe en el calendario. */
-const fecha = z
-  .string({ error: 'Fecha inválida' })
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida, use AAAA-MM-DD')
-  .refine((valor) => {
-    const [a, m, d] = valor.split('-').map(Number);
-    const f = new Date(Date.UTC(a, m - 1, d));
-    return f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d;
-  }, 'Fecha inválida');
-
 /**
  * HU23-E1, E2: uno o varios días desde hoy (que no hayan pasado lo decide el
  * servicio, que sabe qué día es hoy en Colombia), la hora nueva, el motivo y,
@@ -28,14 +19,17 @@ const fecha = z
 export const registrarCambioHoraSchema = z
   .object({
     fechas: z
-      .array(fecha, { error: 'Elige al menos un día' })
+      .array(fechaCalendario, { error: 'Elige al menos un día' })
       .min(1, 'Elige al menos un día')
       .max(60, 'Elige como máximo 60 días')
       .refine((f) => new Set(f).size === f.length, 'Cada día va una sola vez'),
     hora: z
       .string({ error: 'Indica la nueva hora de salida' })
       .trim()
-      .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Indica la nueva hora de salida (HH:MM)'),
+      .regex(
+        /^([01]\d|2[0-3]):[0-5]\d$/,
+        'Indica la nueva hora de salida (HH:MM)',
+      ),
     motivo: z.enum(MOTIVOS_CAMBIO, { error: 'Indica el motivo del cambio' }),
     detalle: z
       .string()
