@@ -21,7 +21,12 @@ export class RolPolicy {
     return tiene(usuario, 'ADMINISTRATIVO');
   }
 
-  /** Validación en portería y alertas (HU06, HU11). */
+  /** Validar y entregar en la portería (HU06). */
+  docente(usuario: UsuarioAutenticado | null): boolean {
+    return tiene(usuario, 'DOCENTE');
+  }
+
+  /** Grupos, cambios de hora y alertas (HU23, HU37, HU11). */
   personal(usuario: UsuarioAutenticado | null): boolean {
     return tiene(usuario, 'DOCENTE', 'ADMINISTRATIVO');
   }

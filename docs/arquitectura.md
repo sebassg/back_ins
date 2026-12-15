@@ -102,6 +102,14 @@ src/modules/grupos/
 └── dto/
 ```
 
+El pase y la portería son dos módulos, porque los usan roles distintos:
+`src/modules/pases/` (el acudiente: HU04 y HU05) y `src/modules/entregas/` (la
+docente: HU06). `entregas` lee los pases por `PasesRepository` y decide la
+vigencia con `PasesService`, para que el acudiente y la portería nunca vean horas
+distintas. `src/modules/restricciones/` es por ahora un puerto que responde «sin
+restricciones»: HU07 solo tendrá que cambiar el proveedor. La hora sale siempre de
+`common/reloj.ts`, que las pruebas fijan.
+
 La cuenta del acudiente la escribe `UsuariosRepository.insertarAcudienteEn()`,
 que recibe el `EntityManager` de la transacción: así el SQL de `usuario` se queda
 en el módulo que es su dueño, y la transacción vive en un solo lugar.
@@ -139,7 +147,7 @@ src/
 | `estudiantes` | EP01 | Estudiantes y su vínculo con acudientes |
 | `grupos` | HU36, HU37, HU38, HU32, HU23 | Grupos con su horario semanal versionado, su docente titular y sus cambios puntuales de hora; `HoraSalidaService` da la hora de salida efectiva de un día, que leen HU04–HU06 |
 | `pases` | HU04, HU05 | Código QR del titular y autorizaciones temporales a terceros |
-| `entregas` | HU06, HU11 | Validación en portería, registro de la entrega y alertas |
+| `entregas` | HU06 | Validación en portería y registro inmutable de la entrega |
 | `restricciones` | EP02, HU11 | Restricciones de custodia con soporte legal e incidentes |
 | `excepciones` | EP03 | Autorizaciones de emergencia aprobadas por el personal administrativo (coordinación) |
 | `excusas` | EP04 | Excusas médicas y retiro anticipado |

@@ -1,0 +1,27 @@
+meta {
+  name: Validar un codigo
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/entregas/validar
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "codigo": "{{codigoPase}}"
+  }
+}
+
+script:pre-request {
+  if (!bru.getVar("codigoPase")) {
+    bru.runner.skipRequest();
+  }
+}
+
+docs {
+  HU06-E2 a E6: el veredicto; no registra la entrega.
+}

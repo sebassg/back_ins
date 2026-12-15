@@ -54,6 +54,13 @@ export const esquemaEnv = z.object({
   // legal no puede depender de lo que envíe el formulario (Ley 1581 de 2012).
   VERSION_AVISO_PRIVACIDAD: z.string().min(1).max(20).default('2026-11'),
 
+  // Reglas del pase y de la portería (HU04, HU05). Son parámetros y no
+  // constantes: la ventana está pendiente de ratificar con la institución
+  // (D-06) y el margen es una decisión de operación (D-35).
+  PASE_MARGEN_MINUTOS: z.coerce.number().int().min(0).max(720).default(60),
+  AUTORIZACION_DIAS: z.coerce.number().int().min(1).max(60).default(7),
+  AUTORIZACION_HORAS_ANTES: z.coerce.number().int().min(0).max(24).default(2),
+
   // Correo saliente
   MAIL_HOST: z.string().default('localhost'),
   MAIL_PORT: z.coerce.number().int().default(1025),

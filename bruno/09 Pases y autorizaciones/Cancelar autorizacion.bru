@@ -1,0 +1,21 @@
+meta {
+  name: Cancelar autorizacion
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/autorizaciones/{{uuidAutorizacion}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  if (!bru.getVar("uuidAutorizacion")) {
+    bru.runner.skipRequest();
+  }
+}
+
+docs {
+  HU05-E5: revoca el pase y avisa a la docente.
+}

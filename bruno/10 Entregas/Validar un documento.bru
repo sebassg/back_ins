@@ -1,0 +1,21 @@
+meta {
+  name: Validar un documento
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/entregas/validar
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "documento": "71604332"
+  }
+}
+
+docs {
+  HU06-E7: un veredicto por cada estudiante que ese adulto podría retirar.
+}

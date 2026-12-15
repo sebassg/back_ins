@@ -3,12 +3,15 @@ import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AccesoDenegadoFilter } from './common/acceso-denegado.filter.js';
+import { RelojModule } from './common/reloj.js';
 import { validarEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuditoriaModule } from './modules/auditoria/auditoria.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { EntregasModule } from './modules/entregas/entregas.module.js';
 import { EstudiantesModule } from './modules/estudiantes/estudiantes.module.js';
 import { GruposModule } from './modules/grupos/grupos.module.js';
+import { PasesModule } from './modules/pases/pases.module.js';
 import { UsuariosModule } from './modules/usuarios/usuarios.module.js';
 import { SaludModule } from './salud/salud.module.js';
 
@@ -26,12 +29,15 @@ import { SaludModule } from './salud/salud.module.js';
       throttlers: [{ name: 'general', ttl: 60_000, limit: 100 }],
     }),
     DatabaseModule,
+    RelojModule,
     SaludModule,
     AuditoriaModule,
     UsuariosModule,
     AuthModule,
     EstudiantesModule,
     GruposModule,
+    PasesModule,
+    EntregasModule,
   ],
   providers: [
     // useExisting: así las pruebas pueden sustituirlo con overrideProvider().
