@@ -90,15 +90,11 @@ export class UsuariosService {
     return this.perfil(creada.uuid);
   }
 
-  /** HU29-E1: el listado de cuentas del personal, paginado. */
+  /** HU29-E1: el listado de cuentas del personal, filtrado y paginado. */
   listarCuentas(
     filtros: BuscarCuentasDto,
   ): Promise<{ total: number; usuarios: CuentaDePersonal[] }> {
-    return this.usuarios.buscarCuentas(
-      filtros.buscar || undefined,
-      filtros.pagina,
-      filtros.porPagina,
-    );
+    return this.usuarios.buscarCuentas(filtros);
   }
 
   /** HU29-E2: la ficha de una cuenta del personal. */

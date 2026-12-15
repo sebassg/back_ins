@@ -12,6 +12,8 @@ get {
 
 params:query {
   buscar: {{docPersonal}}
+  ~rol: DOCENTE
+  ~estado: PENDIENTE_ACTIVACION
 }
 
 tests {
@@ -25,5 +27,8 @@ tests {
 docs {
   HU29-E1. Las cuentas de docentes y administrativos, paginadas
   (`pagina`, `porPagina`) y con búsqueda por nombre, documento o usuario
-  institucional. Nunca devuelve datos de credencial.
+  institucional. `rol` (DOCENTE, ADMINISTRATIVO) y `estado`
+  (PENDIENTE_ACTIVACION, ACTIVO, INACTIVO) se combinan con la búsqueda; active
+  los parámetros para probarlos. Trae el último ingreso y nunca datos de
+  credencial.
 }

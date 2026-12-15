@@ -225,6 +225,91 @@ describe('Cuentas del personal (e2e)', () => {
     });
   });
 
+  it('HU29-E1 y E2: filtra por rol y por estado, combinados con la búsqueda, y trae el último ingreso', async () => {
+    // Un apellido común y único aísla estas cuentas de las demás de la base.
+    const apellidos = `Filtro${documento()}`;
+    const docente = cuenta({ apellidos });
+    const administrativo = cuenta({ apellidos, rol: 'ADMINISTRATIVO' });
+    const { body: activa } = await crearCuenta(docente).expect(201);
+    const { body: pendiente } = await crearCuenta(cuenta({ apellidos })).expect(
+      201,
+    );
+    const { body: admin } = await crearCuenta(administrativo).expect(201);
+    await api()
+      .post('/api/v1/auth/activar')
+      .send({ token: await tokenDelCorreo(docente.correo), contrasena: CLAVE })
+      .expect(204);
+    const antes = Date.now();
+    await api()
+      .post('/api/v1/auth/iniciar-sesion')
+      .send({ numeroDocumento: docente.numeroDocumento, contrasena: CLAVE })
+      .expect(200);
+
+    const listar = async (filtros: Record<string, string>) => {
+      const { body } = await api()
+        .get('/api/v1/usuarios')
+        .query({ buscar: apellidos, ...filtros })
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .expect(200);
+      const usuarios = body.usuarios as {
+        uuid: string;
+        ultimoIngreso: string | null;
+      }[];
+      expect(body.total).toBe(usuarios.length);
+      return usuarios;
+    };
+    const uuids = async (filtros: Record<string, string>) =>
+      new Set((await listar(filtros)).map((u) => u.uuid));
+
+    expect(await uuids({})).toEqual(
+      new Set([activa.uuid, pendiente.uuid, admin.uuid]),
+    );
+    expect(await uuids({ rol: 'DOCENTE' })).toEqual(
+      new Set([activa.uuid, pendiente.uuid]),
+    );
+    expect(await uuids({ estado: 'PENDIENTE_ACTIVACION' })).toEqual(
+      new Set([pendiente.uuid, admin.uuid]),
+    );
+    expect(
+      await uuids({ rol: 'DOCENTE', estado: 'PENDIENTE_ACTIVACION' }),
+    ).toEqual(new Set([pendiente.uuid]));
+    expect(await uuids({ estado: 'INACTIVO' })).toEqual(new Set());
+
+    const [conIngreso] = await listar({ estado: 'ACTIVO' });
+    const ingreso = Date.parse(conIngreso.ultimoIngreso!);
+    expect(Math.abs(ingreso - antes)).toBeLessThan(60_000);
+    const [sinIngreso] = await listar({ rol: 'ADMINISTRATIVO' });
+    expect(sinIngreso.ultimoIngreso).toBeNull();
+
+    const { body: ficha } = await api()
+      .get(`/api/v1/usuarios/${activa.uuid}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .expect(200);
+    expect(ficha.ultimoIngreso).toBe(conIngreso.ultimoIngreso);
+  });
+
+  it('HU29-E1: un filtro que no existe responde 400', async () => {
+    for (const filtro of [{ rol: 'ACUDIENTE' }, { estado: 'BLOQUEADO' }]) {
+      await api()
+        .get('/api/v1/usuarios')
+        .query(filtro)
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .expect(400);
+    }
+  });
+
+  it('HU29-E3: un docente o un acudiente no pueden ver el listado ni una ficha', async () => {
+    for (const rol of ['DOCENTE', 'ACUDIENTE'] as const) {
+      const { uuid, accessToken } = await crearUsuario(rol);
+      for (const ruta of ['/api/v1/usuarios', `/api/v1/usuarios/${uuid}`]) {
+        await api()
+          .get(ruta)
+          .set('Authorization', `Bearer ${accessToken}`)
+          .expect(403);
+      }
+    }
+  });
+
   it('HU29-E2: un identificador que no es de una cuenta del personal responde 404', async () => {
     const acudiente = await crearUsuario('ACUDIENTE');
     for (const id of [acudiente.uuid, randomUUID(), 'no-es-un-uuid']) {

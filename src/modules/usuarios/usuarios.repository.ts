@@ -71,6 +71,15 @@ export interface NuevaCuentaDePersonal extends NuevoAcudiente {
   rol: Extract<Rol, 'DOCENTE' | 'ADMINISTRATIVO'>;
 }
 
+/** HU29-E1: los filtros del listado; los que faltan no restringen. */
+export interface FiltrosDeCuentas {
+  rol?: NuevaCuentaDePersonal['rol'];
+  estado?: EstadoUsuario;
+  buscar?: string;
+  pagina: number;
+  porPagina: number;
+}
+
 /**
  * Consultas sobre `usuario` (y `credencial` cuando se lee para entrar). Sin
  * reglas de negocio: deciden los servicios.
@@ -189,32 +198,51 @@ export class UsuariosRepository {
     }
   }
 
-  /** HU29-E1: las cuentas del personal, sin acudientes y sin datos de credencial. */
-  async buscarCuentas(
-    buscar: string | undefined,
-    pagina: number,
-    porPagina: number,
-  ): Promise<{ total: number; usuarios: CuentaDePersonal[] }> {
-    const condiciones = [`rol IN ('DOCENTE', 'ADMINISTRATIVO')`];
+  /**
+   * HU29-E1: las cuentas del personal, sin acudientes. De `credencial` solo
+   * sale el último ingreso: ni el hash, ni los intentos, ni el bloqueo.
+   */
+  async buscarCuentas({
+    rol,
+    estado,
+    buscar,
+    pagina,
+    porPagina,
+  }: FiltrosDeCuentas): Promise<{
+    total: number;
+    usuarios: CuentaDePersonal[];
+  }> {
+    const condiciones = [`u.rol IN ('DOCENTE', 'ADMINISTRATIVO')`];
     const valores: unknown[] = [];
+    if (rol) {
+      condiciones.push('u.rol = ?');
+      valores.push(rol);
+    }
+    if (estado) {
+      condiciones.push('u.estado = ?');
+      valores.push(estado);
+    }
     if (buscar) {
       const patron = `%${buscar.replace(/[\\%_]/g, '\\$&')}%`;
       condiciones.push(
-        `(CONCAT(nombres, ' ', apellidos) LIKE ? OR numero_documento LIKE ?
-          OR usuario_institucional LIKE ?)`,
+        `(CONCAT(u.nombres, ' ', u.apellidos) LIKE ? OR u.numero_documento LIKE ?
+          OR u.usuario_institucional LIKE ?)`,
       );
       valores.push(patron, patron, patron.toLowerCase());
     }
     const donde = condiciones.join(' AND ');
     const [{ total }] = await this.db.query(
-      `SELECT COUNT(*) AS total FROM usuario WHERE ${donde}`,
+      `SELECT COUNT(*) AS total FROM usuario u WHERE ${donde}`,
       valores,
     );
     const filas = await this.db.query(
-      `SELECT uuid, tipo_documento, numero_documento, nombres, apellidos,
-              usuario_institucional, rol, estado
-         FROM usuario WHERE ${donde}
-        ORDER BY nombres, apellidos
+      `SELECT u.uuid, u.tipo_documento, u.numero_documento, u.nombres,
+              u.apellidos, u.usuario_institucional, u.rol, u.estado,
+              c.ultimo_ingreso_en
+         FROM usuario u
+         LEFT JOIN credencial c ON c.usuario_id = u.id
+        WHERE ${donde}
+        ORDER BY u.nombres, u.apellidos, u.id
         LIMIT ? OFFSET ?`,
       [...valores, porPagina, (pagina - 1) * porPagina],
     );
@@ -229,6 +257,9 @@ export class UsuariosRepository {
         usuarioInstitucional: (f.usuario_institucional as string) ?? null,
         rol: f.rol as Rol,
         estado: f.estado as EstadoUsuario,
+        ultimoIngreso: f.ultimo_ingreso_en
+          ? fecha(f.ultimo_ingreso_en).toISOString()
+          : null,
       })),
     };
   }
@@ -239,6 +270,7 @@ export class UsuariosRepository {
       `SELECT u.uuid, u.tipo_documento, u.numero_documento, u.nombres, u.apellidos,
               u.correo, u.usuario_institucional, u.telefono, u.rol, u.estado,
               u.creado_en, c.hash_contrasena IS NOT NULL AS activada,
+              c.ultimo_ingreso_en,
               CONCAT(autor.nombres, ' ', autor.apellidos) AS creado_por
          FROM usuario u
          JOIN credencial c ON c.usuario_id = u.id
@@ -263,6 +295,9 @@ export class UsuariosRepository {
       creadoPor: fila.creado_por ?? null,
       creadoEn: fecha(fila.creado_en).toISOString(),
       activada: Boolean(Number(fila.activada)),
+      ultimoIngreso: fila.ultimo_ingreso_en
+        ? fecha(fila.ultimo_ingreso_en).toISOString()
+        : null,
     };
   }
 
