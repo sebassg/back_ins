@@ -18,6 +18,7 @@ import type {
   EditarGrupoDto,
 } from './dto/grupo.dto.js';
 import type { DiaDeClase, GrupoDetalle, GrupoResumen } from './grupo.types.js';
+import { CambiosHoraRepository } from './cambios-hora.repository.js';
 import { GruposRepository, type FilaGrupo } from './grupos.repository.js';
 import {
   horaDeReferencia,
@@ -43,6 +44,7 @@ export class GruposService {
     private readonly grupos: GruposRepository,
     private readonly usuarios: UsuariosRepository,
     private readonly auditoria: AuditoriaService,
+    private readonly cambios: CambiosHoraRepository,
   ) {}
 
   /** La fecha local de hoy; las pruebas la fijan con `vi.spyOn`. */
@@ -78,16 +80,18 @@ export class GruposService {
       throw new ForbiddenException(MENSAJE_SIN_PERMISO);
     }
     const hoy = this.hoy();
-    const [horarios, programado, listaEstudiantes, historial] =
+    const [horarios, programado, proximosCambios, listaEstudiantes, historial] =
       await Promise.all([
         this.grupos.horariosEn([id], hoy),
         this.grupos.horarioProgramado(id, hoy),
+        this.cambios.proximos(id, hoy),
         this.grupos.estudiantesActivos(id),
         this.grupos.historial(id),
       ]);
     return {
       ...this.resumen(fila, horarios.get(id) ?? []),
       horarioProgramado: programado,
+      proximosCambios,
       listaEstudiantes,
       historial,
     };

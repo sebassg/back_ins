@@ -23,19 +23,30 @@ import {
   type CrearGrupoDto,
   type EditarGrupoDto,
 } from './dto/grupo.dto.js';
+import {
+  registrarCambioHoraSchema,
+  type RegistrarCambioHoraDto,
+} from './dto/cambio-hora.dto.js';
 import type { GrupoDetalle, GrupoResumen } from './grupo.types.js';
+import {
+  CambiosHoraService,
+  type CambioRegistrado,
+} from './cambios-hora.service.js';
 import { GruposService, MENSAJE_NO_ENCONTRADO } from './grupos.service.js';
 
 const idGrupo = new IdONoEncontradoPipe(MENSAJE_NO_ENCONTRADO);
 
 /**
- * Grupos: HU36 (crear), HU37 (consultar), HU38 (editar) y HU32
- * (docente titular). El listado también alimenta el selector de grupo del
+ * Grupos: HU36 (crear), HU37 (consultar), HU38 (editar), HU32 (docente
+ * titular) y HU23 (cambio puntual de la hora de salida). El listado también alimenta el selector de grupo del
  * registro de estudiantes (HU01-E1).
  */
 @Controller('grupos')
 export class GruposController {
-  constructor(private readonly grupos: GruposService) {}
+  constructor(
+    private readonly grupos: GruposService,
+    private readonly cambios: CambiosHoraService,
+  ) {}
 
   /** HU37-E1: todos los grupos; HU37-E4: la docente, solo los suyos. */
   @Can(RolPolicy, 'personal')
@@ -99,5 +110,20 @@ export class GruposController {
     @Ip() ip: string,
   ): Promise<GrupoDetalle> {
     return this.grupos.asignarDocente(id, dto, actor, ip);
+  }
+
+  /**
+   * HU23-E1: cambio puntual de la hora de salida para uno o varios días, y
+   * aviso. HU23-E4: la docente titular del grupo o el personal administrativo.
+   */
+  @Can(RolPolicy, 'personal')
+  @Post(':id/cambios-hora')
+  registrarCambioHora(
+    @Param('id', idGrupo) id: string,
+    @Body({ schema: registrarCambioHoraSchema }) dto: RegistrarCambioHoraDto,
+    @CurrentUser() actor: UsuarioAutenticado,
+    @Ip() ip: string,
+  ): Promise<CambioRegistrado> {
+    return this.cambios.registrar(id, dto, actor, ip);
   }
 }

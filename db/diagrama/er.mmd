@@ -11,6 +11,8 @@ erDiagram
     usuario    ||--o{ grupo : "crea"
     grupo      ||--|{ grupo_horario : "sale segun"
     usuario    ||--o{ grupo_horario : "fija"
+    grupo      ||--o{ cambio_hora_salida : "cambia su hora en"
+    usuario    ||--o{ cambio_hora_salida : "registra"
     usuario    ||--o{ estudiante : "registra"
     usuario    ||--o{ estudiante : "actualiza"
     estudiante ||--o{ acudiente_estudiante : "tiene"
@@ -120,6 +122,21 @@ erDiagram
         date vigente_hasta "NULL mientras rige o esta programado"
         bigint creado_por FK "NULL en el horario que trajo la migracion"
         datetime creado_en
+    }
+    cambio_hora_salida {
+        bigint id PK
+        char cambio_uuid "comun a las fechas registradas juntas (HU26 revierte por fecha o por cambio)"
+        bigint grupo_id FK
+        date fecha "una fila por dia afectado"
+        time hora_anterior "la que regia ese dia al registrar"
+        time hora_nueva "prevalece sobre grupo_horario ese dia (RN-S54)"
+        enum motivo "FESTIVIDAD, REUNION_DOCENTES, TERMINO_ANTICIPADO, JORNADA_PEDAGOGICA, OTRO"
+        varchar detalle "obligatorio si el motivo es OTRO"
+        enum estado "VIGENTE, REEMPLAZADO, REVERTIDO"
+        tinyint vigente_unico "generada: un cambio vigente por grupo y fecha"
+        bigint creado_por FK
+        datetime creado_en
+        datetime actualizado_en
     }
 
     estudiante {

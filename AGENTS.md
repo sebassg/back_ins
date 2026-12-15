@@ -47,7 +47,8 @@ pantalla. El **Sprint 2 está en curso** (35 pts, fijado por el Product Backlog
 del 2026-12-12): HU05, HU28, HU29, HU06, HU32, HU36, HU04, HU23, HU37 y HU38. De
 él ya están HU28 (crear la cuenta del personal, con su usuario institucional),
 HU29 en parte (listado con búsqueda y ficha) y la API de los grupos con horario
-semanal y docente titular (HU36, HU37, HU38 y HU32, módulo `grupos`). El plan
+semanal y docente titular (HU36, HU37, HU38 y HU32, módulo `grupos`) y el
+cambio puntual de la hora de salida (HU23, en el mismo módulo). El plan
 está en `../docs/backlog/plan-de-sprints.md` y el mapa historia↔código en
 `../docs/backlog/trazabilidad.md`: consúltelos antes de dar por pendiente o por
 hecha una historia.
@@ -78,7 +79,7 @@ hecha una historia.
   `db/diagrama/er.mmd` y de `db/diagrama/CHANGELOG.md`. El diseño y su porqué
   están en `db/README.md`: léalo antes de tocar las tablas de usuarios o de
   sesión.
-- **Doce tablas, separadas por responsabilidad.** Las siete de
+- **Trece tablas, separadas por responsabilidad.** Las siete de
   `001_hu07_hu12_autenticacion.sql` (HU12, HU27 y HU33): `usuario` (quién es la
   persona), `credencial` (1:1, lo que cambia al entrar: hash, intentos fallidos,
   bloqueo), `sesion` (una por inicio de sesión, es la *familia* de refresh tokens
@@ -96,6 +97,11 @@ hecha una historia.
   horario semanal **versionado** de cada grupo (una hora por día de clase, con
   `vigente_desde`/`vigente_hasta`); `grupo.hora_salida` quedó como hora de
   referencia, y la hora de un día concreto se lee de `grupo_horario`.
+  Y la de `005_hu23_cambio_hora.sql` (HU23): `cambio_hora_salida`, una fila
+  por fecha con la hora puntual que prevalece ese día sobre el horario semanal.
+  **La hora de salida de una fecha se pide a `HoraSalidaService`** (módulo
+  `grupos`), nunca a una tabla: combina el horario semanal vigente y el
+  cambio puntual (RN-S54).
   No mueva columnas de acceso a `usuario` ni agregue banderas deducibles del
   estado (no existe un `debe_cambiar_contrasena` a propósito).
 - **El rol es un dato técnico quemado**: ENUM `usuario.rol` con `ACUDIENTE`,

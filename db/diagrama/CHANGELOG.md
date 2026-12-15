@@ -155,9 +155,31 @@ detalle del grupo los lee de ahí (HU38-E5).
 (`src/common/fecha-local.ts`) y pasada a SQL: la conexión está en UTC y
 `CURDATE()` diría que ya es mañana desde las 7 de la noche.
 
+## v5 — HU23 (cambio puntual de la hora de salida)
+
+Script: `db/migrations/005_hu23_cambio_hora.sql`
+
+**`cambio_hora_salida`**: una excepción fechada sobre el horario semanal. La
+hora de salida de una fecha es la del cambio vigente de esa fecha si lo hay; si
+no, la de `grupo_horario` (RN-S54). Pasados esos días la salida vuelve sola a la
+hora habitual: nada se deshace.
+
+- **Una fila por fecha**; las registradas juntas comparten `cambio_uuid`, para
+  que HU26 pueda revertir un día o el cambio completo.
+- `hora_anterior` guarda la hora que regía ese día al registrar el cambio.
+- **Un solo cambio vigente por grupo y fecha**, sostenido en la base con la
+  columna generada `vigente_unico` y `uq_cambio_vigente` (el mismo recurso que
+  `titular_unico`). Un segundo cambio para la misma fecha deja el anterior en
+  `REEMPLAZADO`: nada se borra (RN-S16).
+- `REVERTIDO` queda para HU26.
+
+El aviso a las familias (HU23-E1) queda en `auditoria` como `AVISO_NOTIFICADO`.
+La bandeja de avisos dentro de la aplicación (`aviso`, `aviso_destinatario`)
+espera a que D-11 decida el canal.
+
 ## Pendiente en las próximas HU
 
 - **HU04/HU05**: `pase_qr`, `autorizacion_tercero`, `tercero`.
 - **HU06**: `entrega` (bitácora de entregas).
 - **EP02/HU11**: `restriccion_custodia`, `soporte_legal`, `incidente_seguridad`.
-- **EP03**: `excepcion_retiro`. **EP04**: `excusa_medica`. **HU23**: `cambio_hora_salida` (el cambio puntual, que prevalece sobre `grupo_horario`).
+- **EP03**: `excepcion_retiro`. **EP04**: `excusa_medica`.
