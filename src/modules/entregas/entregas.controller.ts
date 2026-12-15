@@ -42,7 +42,7 @@ export class EntregasController {
     return this.entregas.salida(id, actor);
   }
 
-  /** HU06-E2 a E7: el veredicto, sin registrar la entrega. */
+  /** HU06-E2 a E6, E8: el veredicto, sin registrar la entrega. */
   @Can(RolPolicy, 'docente')
   @Post('validar')
   @HttpCode(HttpStatus.OK)

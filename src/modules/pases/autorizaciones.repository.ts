@@ -122,7 +122,7 @@ export class AutorizacionesRepository {
     return { uuid, paseUuid };
   }
 
-  /** HU05-E5: las que otorgó esa cuenta, de la más próxima a la más antigua. */
+  /** HU05-E7: las que otorgó esa cuenta, de la más próxima a la más antigua. */
   async deTitular(titularUuid: string): Promise<AutorizacionGuardada[]> {
     const filas = await this.db.query(
       `${SELECT} WHERE u.uuid = ? ORDER BY a.fecha DESC, a.id DESC LIMIT 100`,
@@ -144,7 +144,7 @@ export class AutorizacionesRepository {
   }
 
   /**
-   * HU05-E5: cancela la autorización y revoca su pase. Bloquea primero el
+   * HU05-E7: cancela la autorización y revoca su pase. Bloquea primero el
    * pase, igual que la entrega: si las dos llegan a la vez, gana una sola.
    * `false` si ya no estaba vigente.
    */

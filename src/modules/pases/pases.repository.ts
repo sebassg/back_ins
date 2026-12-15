@@ -75,7 +75,7 @@ export class PasesRepository {
 
   /**
    * Los estudiantes activos de los que esa persona es acudiente titular con
-   * el vínculo activo, por su cuenta o por su documento (HU06-E7).
+   * el vínculo activo, por su cuenta o por su documento (HU06-E8).
    */
   async cargosDe(
     quien: { uuid: string } | { numeroDocumento: string },
@@ -173,7 +173,7 @@ export class PasesRepository {
     return fila ? comoPase(fila) : null;
   }
 
-  /** HU04-E4: revoca el pase vigente del titular; devuelve cuáles eran. */
+  /** HU04-E5: revoca el pase vigente del titular; devuelve cuáles eran. */
   async revocarTitular(
     cargo: Cargo,
     jornada: string,
@@ -192,7 +192,7 @@ export class PasesRepository {
   }
 
   /**
-   * HU06-E7: los pases de tercero de ese documento. Los de hoy si los hay; si
+   * HU06-E8: los pases de tercero de ese documento. Los de hoy si los hay; si
    * no, el más cercano de otra fecha, para poder decir «era para otro día».
    */
   async deTercero(

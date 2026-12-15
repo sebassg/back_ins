@@ -62,7 +62,7 @@ export class PasesService {
       const sinCodigo = (estado: PaseDeHoy['estado']) =>
         resultado.push({ ...base, estado, codigo: null });
 
-      // HU04-E4: antes que nada, y sin explicar la medida (RN-S34).
+      // HU04-E5: antes que nada, y sin explicar la medida (RN-S34).
       if (bloqueados.has(cargo.estudianteId)) {
         await this.revocar(cargo, hoy, actor, ip);
         resultado.push({
@@ -100,7 +100,7 @@ export class PasesService {
     if (nuevo) {
       await this.auditoria.registrar({
         accion: 'PASE_GENERADO',
-        // En la validación manual (HU06-E7) quien lo provoca es la docente.
+        // En la validación manual (HU06-E8) quien lo provoca es la docente.
         usuarioId: await this.pases.idDeCuenta(actor.uuid),
         rol: actor.rol,
         entidad: 'pase',

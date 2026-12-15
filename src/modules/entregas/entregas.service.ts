@@ -98,7 +98,7 @@ export class EntregasService {
   }
 
   /**
-   * HU06-E2 a E7: el veredicto. Con un código es uno; con el documento, uno
+   * HU06-E2 a E6, E8: el veredicto. Con un código es uno; con el documento, uno
    * por cada estudiante que ese adulto podría retirar.
    */
   async validar(

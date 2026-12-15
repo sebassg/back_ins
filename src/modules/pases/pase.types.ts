@@ -84,7 +84,7 @@ export interface PaseDeHoy {
 
 export type EstadoAutorizacion = 'VIGENTE' | 'USADA' | 'CANCELADA' | 'VENCIDA';
 
-/** HU05-E5: una autorización, como la ve el titular que la otorgó. */
+/** HU05-E7: una autorización, como la ve el titular que la otorgó. */
 export interface Autorizacion {
   uuid: string;
   fecha: string;
@@ -94,7 +94,7 @@ export interface Autorizacion {
   usadaEn: string | null;
 }
 
-/** HU05-E3: el pase temporal, para mostrarlo o compartirlo. */
+/** HU05-E4: el pase temporal, para mostrarlo o compartirlo. */
 export interface PaseDeTercero extends Autorizacion {
   codigo: string | null;
   vigencia: Vigencia | null;

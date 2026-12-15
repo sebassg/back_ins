@@ -10,7 +10,7 @@ import { PasesService } from './pases.service.js';
 export class PasesController {
   constructor(private readonly pases: PasesService) {}
 
-  /** HU04-E1 a E4: el pase de hoy de cada estudiante a cargo del titular. */
+  /** HU04-E1, E2, E3, E5: el pase de hoy de cada estudiante a cargo del titular. */
   @Can(RolPolicy, 'acudiente')
   @Get('mios')
   @Header('Cache-Control', 'no-store')
