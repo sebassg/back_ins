@@ -9,7 +9,7 @@ const documento = z
     'Ingresa un número de documento de 3 a 20 caracteres, sin puntos ni espacios',
   );
 
-/** HU06-E2: el código escaneado; HU06-E7: o el documento digitado. */
+/** HU06-E2: el código escaneado; HU06-E8: o el documento digitado. */
 export const validarSchema = z
   .object({ codigo: codigo.optional(), documento: documento.optional() })
   .refine((v) => Boolean(v.codigo) !== Boolean(v.documento), {

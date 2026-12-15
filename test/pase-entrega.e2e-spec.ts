@@ -217,7 +217,7 @@ describe('Pase, autorización y entrega (e2e)', () => {
       );
     });
 
-    it('HU04-E4: con una restricción no hay pase, y el que había queda revocado', async () => {
+    it('HU04-E5: con una restricción no hay pase, y el que había queda revocado', async () => {
       const { acudiente, docente } = await escena();
       const { codigo } = await miPase(acudiente.token);
       restringidos.add(acudiente.numeroDocumento);
@@ -247,7 +247,7 @@ describe('Pase, autorización y entrega (e2e)', () => {
   });
 
   describe('HU05 · autorización a un tercero', () => {
-    it('HU05-E1 y E3: registra, avisa a la docente y emite un pase solo para ese día', async () => {
+    it('HU05-E1 y E4: registra, avisa a la docente y emite un pase solo para ese día', async () => {
       const { acudiente, docente, estudiante } = await escena();
       correos.clear();
       const { body } = await post(
@@ -303,7 +303,7 @@ describe('Pase, autorización y entrega (e2e)', () => {
       });
     });
 
-    it('HU05-E4: rechaza con el motivo concreto', async () => {
+    it('HU05-E5: rechaza con el motivo concreto', async () => {
       const { acudiente, estudiante } = await escena();
       const intentar = async (cambios: object) =>
         (
@@ -372,7 +372,7 @@ describe('Pase, autorización y entrega (e2e)', () => {
       await post('/autorizaciones', uno.docente.token, cuerpo).expect(403);
     });
 
-    it('HU05-E5: lista, cancela, revoca el pase y avisa; una usada no se cancela', async () => {
+    it('HU05-E7: lista, cancela, revoca el pase y avisa; una usada no se cancela', async () => {
       const { acudiente, docente, estudiante } = await escena();
       alas('09:00');
       const { body } = await post(
@@ -544,7 +544,7 @@ describe('Pase, autorización y entrega (e2e)', () => {
       await post('/entregas', docente.token, { codigo }).expect(409);
     });
 
-    it('HU06-E7: digitar el documento da el mismo veredicto, por estudiante, y queda como manual', async () => {
+    it('HU06-E8: digitar el documento da el mismo veredicto, por estudiante, y queda como manual', async () => {
       const { acudiente, docente, grupoId } = await escena();
       const hermano = await agregarEstudiante(grupoId, acudiente.uuid);
       const cuerpo = { documento: acudiente.numeroDocumento };

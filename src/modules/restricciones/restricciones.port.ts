@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 /**
  * Las restricciones de custodia (EP02) vistas desde el pase, la autorización
- * y la portería (HU04-E4, HU05-E4, HU06). HU07 no tiene sprint definido
+ * y la portería (HU04-E5, HU05-E5, HU06). HU07 no tiene sprint definido
  * (D-34): hasta que exista, nadie tiene restricciones. Cuando llegue, solo
  * cambia el proveedor de `RestriccionesModule`.
  */

@@ -45,7 +45,7 @@ export class AutorizacionesController {
     return this.autorizaciones.ventana(estudianteUuid, actor);
   }
 
-  /** HU05-E1, E4. */
+  /** HU05-E1, E5. */
   @Can(RolPolicy, 'acudiente')
   @Post()
   registrar(
@@ -57,14 +57,14 @@ export class AutorizacionesController {
     return this.autorizaciones.registrar(dto, actor, ip);
   }
 
-  /** HU05-E5. */
+  /** HU05-E7. */
   @Can(RolPolicy, 'acudiente')
   @Get('mias')
   mias(@CurrentUser() actor: UsuarioAutenticado): Promise<Autorizacion[]> {
     return this.autorizaciones.mias(actor);
   }
 
-  /** HU05-E3. */
+  /** HU05-E4. */
   @Can(RolPolicy, 'acudiente')
   @Get(':uuid/pase')
   @Header('Cache-Control', 'no-store')
@@ -75,7 +75,7 @@ export class AutorizacionesController {
     return this.autorizaciones.pase(uuid, actor);
   }
 
-  /** HU05-E5. */
+  /** HU05-E7. */
   @Can(RolPolicy, 'acudiente')
   @Delete(':uuid')
   cancelar(

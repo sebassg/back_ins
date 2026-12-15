@@ -13,7 +13,7 @@ export interface Veredicto {
   resultado: ResultadoValidacion;
   /** Por qué, en una frase que la docente puede leer en voz alta. */
   motivo: string;
-  /** HU06-E7: se digitó el documento. */
+  /** HU06-E8: se digitó el documento. */
   manual: boolean;
   tipo: TipoPase | null;
   adulto: Adulto | null;

@@ -37,7 +37,7 @@ import { aTiempo } from './vigencia.js';
 
 const NO_ENCONTRADA = 'Esa autorización no existe';
 
-/** HU05-E4: el motivo concreto; `codigo` le dice al front qué camino ofrecer. */
+/** HU05-E5: el motivo concreto; `codigo` le dice al front qué camino ofrecer. */
 function rechazo(
   codigo: 'FUERA_DE_VENTANA' | 'FUERA_DE_PLAZO' | 'SIN_CLASE' | 'RESTRICCION',
   campo: string,
@@ -113,7 +113,7 @@ export class AutorizacionesService {
 
   /**
    * HU05-E1: registra la autorización con su pase temporal y avisa a la
-   * docente. HU05-E4: rechaza con el motivo concreto.
+   * docente. HU05-E5: rechaza con el motivo concreto.
    */
   async registrar(
     dto: RegistrarAutorizacionDto,
@@ -167,13 +167,13 @@ export class AutorizacionesService {
     };
   }
 
-  /** HU05-E5: las autorizaciones del titular, con su estado. */
+  /** HU05-E7: las autorizaciones del titular, con su estado. */
   async mias(actor: UsuarioAutenticado): Promise<Autorizacion[]> {
     const filas = await this.autorizaciones.deTitular(actor.uuid);
     return Promise.all(filas.map((f) => this.visible(f)));
   }
 
-  /** HU05-E3: el pase temporal; sin código si ya no sirve. */
+  /** HU05-E4: el pase temporal; sin código si ya no sirve. */
   async pase(uuid: string, actor: UsuarioAutenticado): Promise<PaseDeTercero> {
     const guardada = await this.existente(uuid, actor);
     const autorizacion = await this.visible(guardada);
@@ -192,7 +192,7 @@ export class AutorizacionesService {
     };
   }
 
-  /** HU05-E5: cancela una no usada, revoca su pase y avisa a la docente. */
+  /** HU05-E7: cancela una no usada, revoca su pase y avisa a la docente. */
   async cancelar(
     uuid: string,
     actor: UsuarioAutenticado,
@@ -330,7 +330,7 @@ export class AutorizacionesService {
   }
 
   /**
-   * HU05-E1, E5: el aviso a la docente, por correo mientras D-11 no decida el
+   * HU05-E1, E7: el aviso a la docente, por correo mientras D-11 no decida el
    * canal. Un correo que no sale no deshace la autorización. No lleva el
    * documento del tercero: ese lo muestra la portería al validar.
    */

@@ -192,7 +192,9 @@ una tabla `tercero` aparte como se había previsto: son la constancia de lo que 
 titular declaró ese día.
 
 **`entrega`**: bitácora inmutable con triggers (RNF-04). Una por estudiante y
-jornada, y una por pase.
+jornada, y una por pase. El comentario de `validacion_manual` en la migración 008
+cita HU06-E7; el escenario es HU06-E8 (ingreso manual). La migración ya está
+aplicada y no se edita.
 
 ## Pendiente en las próximas HU
 
