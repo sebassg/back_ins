@@ -22,6 +22,16 @@ export interface NuevoCambioHora {
   actorId: string;
 }
 
+/** Una autorización vigente para uno de los días que cambiaron (HU23-E3). */
+export interface TerceroAfectado {
+  fecha: string;
+  tercero: string;
+  /** Opcional: lo deja el titular al autorizar (HU05). */
+  correo: string | null;
+  estudiante: string;
+  correoTitular: string | null;
+}
+
 const SELECT_CAMBIO = `
   SELECT c.cambio_uuid, DATE_FORMAT(c.fecha, '%Y-%m-%d') AS fecha,
          TIME_FORMAT(c.hora_nueva, '%H:%i') AS hora,
@@ -133,7 +143,8 @@ export class CambiosHoraRepository {
    * HU23-E1, «A quién se notifica» (EP05): los acudientes con vínculo activo
    * de los estudiantes activos del grupo, la docente titular y el personal
    * administrativo activo (coordinación, D-04). Solo los que tienen correo;
-   * terceros (HU05) y excusas (HU18) se suman cuando existan.
+   * los terceros van aparte (`tercerosAfectados`) y las excusas (HU18) se suman
+   * cuando existan.
    */
   async correosDestinatarios(grupoId: string): Promise<string[]> {
     const filas = await this.db.query(
@@ -154,5 +165,29 @@ export class CambiosHoraRepository {
       [grupoId, grupoId],
     );
     return filas.map((f: Record<string, unknown>) => String(f.correo));
+  }
+
+  /** HU23-E3: las autorizaciones a terceros vigentes del grupo en esas fechas. */
+  async tercerosAfectados(grupoId: string, fechas: string[]): Promise<TerceroAfectado[]> {
+    const filas = await this.db.query(
+      `SELECT DATE_FORMAT(a.fecha, '%Y-%m-%d') AS fecha, a.correo,
+              CONCAT(a.nombres, ' ', a.apellidos) AS tercero,
+              CONCAT(e.nombres, ' ', e.apellidos) AS estudiante,
+              IF(u.estado <> 'INACTIVO', u.correo, NULL) AS correo_titular
+         FROM autorizacion_tercero a
+         JOIN estudiante e ON e.id = a.estudiante_id
+         JOIN usuario u ON u.id = a.otorgada_por
+        WHERE e.grupo_id = ? AND e.estado = 'ACTIVO'
+          AND a.fecha IN (?) AND a.estado = 'VIGENTE'
+        ORDER BY a.fecha, a.id`,
+      [grupoId, fechas],
+    );
+    return filas.map((f: Record<string, string | null>) => ({
+      fecha: String(f.fecha),
+      tercero: String(f.tercero),
+      correo: f.correo ? String(f.correo) : null,
+      estudiante: String(f.estudiante),
+      correoTitular: f.correo_titular ? String(f.correo_titular) : null,
+    }));
   }
 }

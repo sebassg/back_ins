@@ -196,6 +196,14 @@ jornada, y una por pase. El comentario de `validacion_manual` en la migración 0
 cita HU06-E7; el escenario es HU06-E8 (ingreso manual). La migración ya está
 aplicada y no se edita.
 
+## Correo opcional del tercero — HU05, HU23-E3
+
+Script: `009_hu05_correo_tercero.sql`
+
+`autorizacion_tercero.correo`, opcional. El tercero no tiene cuenta: ese correo es
+la única forma de avisarle que cambió la hora de salida del día autorizado. Si está
+en `NULL`, se le pide al titular que le informe.
+
 ## Pendiente en las próximas HU
 
 - **EP02/HU11**: `restriccion_custodia`, `soporte_legal`, `incidente_seguridad`.

@@ -141,6 +141,48 @@ describe('Cambio puntual de la hora de salida (e2e)', () => {
     expect(acciones).toContain('AVISO_NOTIFICADO');
   });
 
+  it('HU23-E3: avisa al tercero con correo, pide al titular que informe al que no, y omite al cancelado', async () => {
+    const { grupo, titular, acudiente } = await crearGrupo();
+    const [jueves] = proximas([4]);
+    const [{ uuid: estudianteUuid }] = await db.query(`SELECT uuid FROM estudiante WHERE grupo_id = ?`, [grupo.id]);
+    const comoAcudiente = { Authorization: `Bearer ${acudiente.accessToken}` };
+    const autorizar = async (nombres: string, correo?: string): Promise<string> => {
+      const { body } = await api()
+        .post('/api/v1/autorizaciones')
+        .set(comoAcudiente)
+        .send({
+          estudianteUuid,
+          fecha: jueves,
+          nombres,
+          apellidos: 'Tercero',
+          numeroDocumento: documento(),
+          parentesco: 'TIO',
+          correo,
+        })
+        .expect(201);
+      return body.autorizacion.uuid;
+    };
+    const conCorreo = `${documento()}@tercero.co`;
+    const cancelado = `${documento()}@tercero.co`;
+    await autorizar('Luz', conCorreo);
+    await autorizar('Tomás');
+    await api()
+      .delete(`/api/v1/autorizaciones/${await autorizar('Nadie', cancelado)}`)
+      .set(comoAcudiente)
+      .expect(200);
+    correos.clear();
+
+    await cambiar(
+      grupo.id,
+      { fechas: [jueves], hora: '10:00', motivo: 'REUNION_DOCENTES' },
+      titular.accessToken,
+    ).expect(201);
+
+    correos.assertSent({ to: conCorreo });
+    correos.assertSent({ to: acudiente.correo, subject: 'Avísale a Tomás Tercero del cambio de hora' });
+    expect(correos.find({ to: cancelado })).toBeUndefined();
+  });
+
   it('un segundo cambio para el mismo día reemplaza al primero', async () => {
     const { grupo } = await crearGrupo();
     const [lunes] = proximas([1]);

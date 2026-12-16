@@ -6,7 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { html, Mailer } from '@nestjs/mail';
+import { html, Mailer, type MailSendOptions } from '@nestjs/mail';
 import { MENSAJE_SIN_PERMISO } from '../../common/acceso-denegado.filter.js';
 import { hoyLocal } from '../../common/fecha-local.js';
 import { AuditoriaService } from '../auditoria/auditoria.service.js';
@@ -169,7 +169,8 @@ export class CambiosHoraService {
   }
 
   /**
-   * HU23-E1: el aviso a las familias, la titular y coordinación. Por correo
+   * HU23-E1 y E3: el aviso a las familias, la titular, coordinación y los
+   * terceros autorizados. Devuelve a cuántas personas les llegó. Por correo
    * mientras D-11 no decida el canal; un correo que no sale no deshace el
    * cambio, que ya rige: se registra y se sigue con los demás.
    */
@@ -179,32 +180,79 @@ export class CambiosHoraService {
     motivo: MotivoCambio,
     detalle: string | null,
   ): Promise<number> {
-    const correos = await this.cambios.correosDestinatarios(grupo.id);
     const razon = motivo === 'OTRO' && detalle ? detalle : TEXTO_MOTIVO[motivo];
-    const resultados = await Promise.allSettled(
-      correos.map((correo) =>
-        this.mailer.send({
-          to: correo,
-          subject: `Cambio en la hora de salida de ${grupo.nombre}`,
-          html: html`
-            <p>La I.E. Esteban Ochoa cambió la hora de salida de ${grupo.nombre}.</p>
-            <ul>
-              ${dias.map(
-                (d) =>
-                  html`<li>${fechaLegible(d.fecha)}: salida a las ${d.hora} (habitual ${d.horaAnterior})</li>`,
-              )}
-            </ul>
-            <p>Motivo: ${razon}.</p>
-            <p>Los demás días la salida sigue siendo a la hora habitual.</p>
-          `,
-        }),
-      ),
+    const asunto = `Cambio en la hora de salida de ${grupo.nombre}`;
+    const correos = await this.cambios.correosDestinatarios(grupo.id);
+    const generales = await this.enviar(
+      correos.map((to) => ({
+        to,
+        subject: asunto,
+        html: html`
+          <p>La I.E. Esteban Ochoa cambió la hora de salida de ${grupo.nombre}.</p>
+          <ul>
+            ${dias.map(
+              (d) =>
+                html`<li>${fechaLegible(d.fecha)}: salida a las ${d.hora} (habitual ${d.horaAnterior})</li>`,
+            )}
+          </ul>
+          <p>Motivo: ${razon}.</p>
+          <p>Los demás días la salida sigue siendo a la hora habitual.</p>
+        `,
+      })),
     );
-    const fallidos = resultados.filter((r) => r.status === 'rejected').length;
+    const terceros = await this.avisarTerceros(grupo, dias);
+    // Una misma dirección puede recibir más de un mensaje: se cuentan personas.
+    return new Set([...correos.filter((_, i) => generales[i]), ...terceros]).size;
+  }
+
+  /**
+   * HU23-E3: el tercero autorizado para uno de esos días no tiene cuenta. Se le
+   * escribe al correo que haya dejado el titular, sin más datos del menor que
+   * su nombre (RNF-02). Si no hay correo, o no sale, se le pide al titular que
+   * le informe. Devuelve los correos de los terceros a los que sí les llegó.
+   */
+  private async avisarTerceros(grupo: FilaGrupo, dias: CambioRegistrado['dias']): Promise<string[]> {
+    const horas = new Map(dias.map((d) => [d.fecha, d.hora]));
+    const afectados = await this.cambios.tercerosAfectados(grupo.id, [...horas.keys()]);
+    const conCorreo = afectados.filter((a) => a.correo !== null);
+    const enviados = await this.enviar(
+      conCorreo.map((a) => ({
+        to: a.correo!,
+        subject: 'Cambio en la hora de salida del día que vas a recoger',
+        html: html`
+          <p>El ${fechaLegible(a.fecha)}, ${a.estudiante} sale a las ${horas.get(a.fecha)!}.</p>
+          <p>Tu autorización para recogerlo en la I.E. Esteban Ochoa sigue vigente y se ajustó a esa hora.</p>
+        `,
+      })),
+    );
+    const avisados = new Set(conCorreo.filter((_, i) => enviados[i]));
+    await this.enviar(
+      afectados
+        .filter((a) => !avisados.has(a) && a.correoTitular !== null)
+        .map((a) => ({
+          to: a.correoTitular!,
+          subject: `Avísale a ${a.tercero} del cambio de hora`,
+          html: html`
+            <p>
+              Autorizaste a ${a.tercero} a recoger a ${a.estudiante} el ${fechaLegible(a.fecha)}. Ese día la
+              salida es a las ${horas.get(a.fecha)!}.
+            </p>
+            <p>No pudimos avisarle por correo: por favor, infórmale tú. La autorización sigue vigente.</p>
+          `,
+        })),
+    );
+    return [...avisados].map((a) => a.correo!);
+  }
+
+  /** Envía cada correo por separado; dice cuáles salieron, en el mismo orden. */
+  private async enviar(mensajes: MailSendOptions[]): Promise<boolean[]> {
+    const resultados = await Promise.allSettled(mensajes.map((m) => this.mailer.send(m)));
+    const salieron = resultados.map((r) => r.status === 'fulfilled');
+    const fallidos = salieron.filter((ok) => !ok).length;
     if (fallidos > 0) {
-      this.logger.warn(`Aviso de cambio de hora: ${fallidos} de ${correos.length} correos no salieron`);
+      this.logger.warn(`Aviso de cambio de hora: ${fallidos} de ${mensajes.length} correos no salieron`);
     }
-    return correos.length - fallidos;
+    return salieron;
   }
 
   private async idDe(actor: UsuarioAutenticado): Promise<string> {
