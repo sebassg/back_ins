@@ -103,6 +103,18 @@ describe('Autenticación (e2e)', () => {
 
     const sesion = await iniciarSesion(pendiente.numeroDocumento).expect(200);
     expect(sesion.body.usuario.rol).toBe('ACUDIENTE');
+
+    // HU33-E1 y E2: el envío del enlace y la activación quedan en la bitácora.
+    const asientos: { accion: string; n: string }[] = await db.query(
+      `SELECT accion, COUNT(*) AS n FROM auditoria
+        WHERE entidad_id = ? AND accion IN ('ACTIVACION_ENVIADA', 'CUENTA_ACTIVADA')
+        GROUP BY accion ORDER BY accion`,
+      [pendiente.uuid],
+    );
+    expect(asientos.map((a) => [a.accion, Number(a.n)])).toEqual([
+      ['ACTIVACION_ENVIADA', 1],
+      ['CUENTA_ACTIVADA', 1],
+    ]);
   });
 
   it('inicio de sesión, perfil, renovación, reuso detectado y cierre (HU27-E1, HU27-E6, HU33-E4 a HU33-E6)', async () => {
