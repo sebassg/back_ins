@@ -3,6 +3,7 @@ import type { UsuarioAutenticado } from '../usuarios/usuario.types.js';
 import { CambiosHoraService, fechaLegible } from './cambios-hora.service.js';
 import type { RegistrarCambioHoraDto } from './dto/cambio-hora.dto.js';
 import { registrarCambioHoraSchema } from './dto/cambio-hora.dto.js';
+import type { TerceroAfectado } from './cambios-hora.repository.js';
 import type { FilaGrupo } from './grupos.repository.js';
 import type { HoraEfectiva } from './hora-salida.service.js';
 
@@ -27,7 +28,20 @@ function habitual(fecha: string): string | null {
   return dia === 5 ? '11:00' : dia === 0 || dia === 6 ? null : '12:00';
 }
 
-function crear({ grupo = GRUPO as FilaGrupo | null, correos = ['a@x.co', 'b@x.co'], falla = false } = {}) {
+const LUZ: TerceroAfectado = {
+  fecha: '2026-12-17',
+  tercero: 'Luz Dary Ruiz',
+  correo: 'luz@x.co',
+  estudiante: 'Sofía Ramírez',
+  correoTitular: 'a@x.co',
+};
+
+function crear({
+  grupo = GRUPO as FilaGrupo | null,
+  correos = ['a@x.co', 'b@x.co'],
+  terceros = [] as TerceroAfectado[],
+  falla = false,
+} = {}) {
   const cuentas: Record<string, { id: string }> = {
     [ADMIN.uuid]: { id: '9' },
     [TITULAR.uuid]: { id: '2' },
@@ -37,6 +51,7 @@ function crear({ grupo = GRUPO as FilaGrupo | null, correos = ['a@x.co', 'b@x.co
   const cambios = {
     registrar: vi.fn().mockResolvedValue('c-1'),
     correosDestinatarios: vi.fn().mockResolvedValue(correos),
+    tercerosAfectados: vi.fn().mockResolvedValue(terceros),
   };
   const horas = {
     efectivas: vi.fn().mockImplementation(async (_: string, fechas: string[]): Promise<HoraEfectiva[]> =>
@@ -122,6 +137,44 @@ describe('cambio puntual de la hora de salida (HU23)', () => {
     const { servicio } = crear({ falla: true });
     const { avisados } = await servicio.registrar('1', dto(), ADMIN);
     expect(avisados).toBe(1);
+  });
+
+  it('HU23-E3: le escribe al tercero autorizado con el día, la hora nueva y el estudiante', async () => {
+    const { servicio, cambios, mailer } = crear({ terceros: [LUZ] });
+
+    const { avisados } = await servicio.registrar('1', dto({ motivo: 'OTRO', detalle: 'Detalle interno' }), TITULAR);
+
+    expect(cambios.tercerosAfectados).toHaveBeenCalledWith('1', ['2026-12-17', '2026-12-18']);
+    expect(avisados).toBe(3);
+    const alTercero = mailer.send.mock.calls.map(([m]) => m).filter((m) => m.to === 'luz@x.co');
+    expect(alTercero).toHaveLength(1);
+    const texto = String(alTercero[0].html);
+    expect(texto).toContain('jue 17 dic, Sofía Ramírez sale a las 10:00');
+    expect(texto).not.toContain('Detalle interno');
+    expect(texto).not.toContain(GRUPO.nombre);
+  });
+
+  it('HU23-E3: si el tercero no dejó correo, le pide al titular que le informe', async () => {
+    const { servicio, mailer } = crear({ terceros: [{ ...LUZ, correo: null }] });
+
+    const { avisados } = await servicio.registrar('1', dto(), TITULAR);
+
+    expect(avisados).toBe(2);
+    expect(mailer.send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ to: 'a@x.co', subject: 'Avísale a Luz Dary Ruiz del cambio de hora' }),
+    );
+  });
+
+  it('HU23-E3: si el correo del tercero no sale, el cambio queda y se le pide al titular', async () => {
+    const { servicio, mailer } = crear({ correos: ['a@x.co'], terceros: [{ ...LUZ, correo: 'b@x.co' }], falla: true });
+
+    const { cambio, avisados } = await servicio.registrar('1', dto(), TITULAR);
+
+    expect(cambio).toBe('c-1');
+    expect(avisados).toBe(1);
+    expect(mailer.send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ to: 'a@x.co', subject: 'Avísale a Luz Dary Ruiz del cambio de hora' }),
+    );
   });
 
   it('HU23-E2: rechaza un día que ya pasó, nombrándolo', async () => {

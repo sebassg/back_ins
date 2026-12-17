@@ -93,8 +93,8 @@ export class AutorizacionesRepository {
         await tx.query(
           `INSERT INTO autorizacion_tercero
              (uuid, estudiante_id, otorgada_por, pase_id, fecha, nombres, apellidos,
-              tipo_documento, numero_documento, parentesco)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              tipo_documento, numero_documento, parentesco, correo)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             uuid,
             cargo.estudianteId,
@@ -106,6 +106,7 @@ export class AutorizacionesRepository {
             datos.tipoDocumento,
             datos.numeroDocumento,
             datos.parentesco,
+            datos.correo ?? null,
           ],
         );
       });

@@ -152,6 +152,36 @@ describe('AuthService.iniciarSesion', () => {
     );
   });
 
+  it('HU12-E2: la contraseña equivocada queda en la bitácora con su motivo y la dirección', async () => {
+    const { servicio, credenciales, auditoria } = crear({ valida: false });
+    credenciales.sumarIntentoFallido.mockResolvedValue(1);
+
+    await errorDe(servicio.iniciarSesion('1001', 'mala', { ip: '10.0.0.1' }));
+
+    expect(auditoria.registrarIntento).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usuarioId: '7',
+        documentoIngresado: '1001',
+        exitoso: false,
+        motivoFallo: 'CREDENCIAL_INVALIDA',
+        ip: '10.0.0.1',
+      }),
+    );
+  });
+
+  it('HU12-E4: el intento de una cuenta sin activar queda en la bitácora con su motivo', async () => {
+    const { servicio, tokens, auditoria } = crear({
+      encontrada: cuenta({ estado: 'PENDIENTE_ACTIVACION', hashContrasena: null }),
+    });
+
+    await errorDe(servicio.iniciarSesion('1001', 'secreta'));
+
+    expect(tokens.issue).not.toHaveBeenCalled();
+    expect(auditoria.registrarIntento).toHaveBeenCalledWith(
+      expect.objectContaining({ usuarioId: '7', exitoso: false, motivoFallo: 'CUENTA_SIN_ACTIVAR' }),
+    );
+  });
+
   it('HU12-E3: al quinto fallo bloquea 15 minutos y lo audita', async () => {
     const { servicio, credenciales, auditoria } = crear({ valida: false });
     credenciales.sumarIntentoFallido.mockResolvedValue(5);

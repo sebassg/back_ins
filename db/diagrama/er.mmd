@@ -211,6 +211,7 @@ erDiagram
         enum tipo_documento "CC, CE, PA, PEP"
         varchar numero_documento "se coteja con el fisico (RN-S24)"
         enum parentesco
+        varchar correo "opcional: aviso de cambio de hora (HU23-E3)"
         enum estado "VIGENTE, USADA, CANCELADA; vencida se calcula"
         tinyint vigente_unico "generada: una vigente por persona, estudiante y dia"
         datetime cancelada_en

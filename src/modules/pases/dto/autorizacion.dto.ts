@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { fechaCalendario } from '../../../common/fecha.schema.js';
+import { correo } from '../../estudiantes/dto/estudiante.dto.js';
 import { PARENTESCOS } from '../../estudiantes/estudiante.types.js';
 
 /** Un tercero es un adulto: sin TI ni RC (HU05, «Datos y validaciones»). */
@@ -27,6 +28,8 @@ export const registrarAutorizacionSchema = z.object({
       'Ingresa un número de documento de 3 a 20 caracteres, sin puntos ni espacios',
     ),
   parentesco: z.enum(PARENTESCOS, { error: 'Elige el parentesco' }),
+  /** HU23-E3: solo para avisarle un cambio de hora de ese día. */
+  correo: correo.optional(),
 });
 export type RegistrarAutorizacionDto = z.infer<
   typeof registrarAutorizacionSchema
